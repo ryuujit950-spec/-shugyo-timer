@@ -536,6 +536,35 @@ function weaponPath(m){
    thunder:'M-15,-14 L15,-14 L17,-152 L0,-182 L-17,-152Z',
    dragon:'M-17,-14 L17,-14 L24,-60 L15,-72 L21,-152 L0,-200 L-21,-152 L-15,-72 L-24,-60Z'}[m];
 }
+function weaponArt(p,u){
+  const m=p.m,bp=weaponPath(m),L={bone:164,iron:184,fire:192,fur:204,thunder:182,dragon:200}[m],g=p.g,k=p.k;
+  let s=`<defs><linearGradient id="${u}e" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${sh(p.b,.55)}"/><stop offset=".45" stop-color="${p.b}"/><stop offset="1" stop-color="${sh(p.b,-.35)}"/></linearGradient><linearGradient id="${u}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${sh(p.d,.3)}"/><stop offset="1" stop-color="${p.d}"/></linearGradient></defs>`;
+  if(g)s+=`<path d="${bp}" fill="none" stroke="${g}" stroke-width="16" stroke-linejoin="round" opacity=".28">${RM?'':'<animate attributeName="opacity" values=".16;.42;.16" dur="1.6s" repeatCount="indefinite"/>'}</path>`;
+  s+=`<path d="${bp}" fill="url(#${u}e)" stroke="#000" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round"/>`;
+  if(m!=='fur')s+=`<g transform="translate(0,-4) scale(.6,.93)"><path d="${bp}" fill="url(#${u}c)"/></g>`;
+  else s+=`<path d="M-5,-16 Q1,-112 6,-196" stroke="${sh(p.b,.5)}" stroke-width="2" fill="none" opacity=".7"/>`;
+  if(g)s+=`<g transform="translate(0,-10) scale(${m==='fur'?.16:.2},.8)"><path d="${bp}" fill="${g}">${RM?'':'<animate attributeName="opacity" values=".65;1;.65" dur="1.2s" repeatCount="indefinite"/>'}</path></g>`;
+  else s+=`<g transform="translate(0,-10) scale(.14,.8)"><path d="${bp}" fill="#000" opacity=".4"/></g>`;
+  const R=['M-3,-4 L3,-4 L0,4Z','M-3,-4 L-3,4 M-3,0 L3,-4 M-3,0 L3,4','M-3,-4 L3,4 M3,-4 L-3,4','M0,-4 L0,4 M-3,-1 L3,-1','M-3,4 L0,-4 L3,4 M-2,1 L2,1','M-3,-4 Q4,0 -3,4','M-3,-3 L3,-3 L-3,3 L3,3'];
+  let ri=m.length;
+  for(let y=-46;y>-L*.78;y-=15){const gl=R[ri++%R.length];s+=`<path d="${gl}" transform="translate(0,${y})" stroke="${g?'#fff':'#000'}" stroke-opacity="${g?.95:.5}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`}
+  if(m==='fur'){s+=`<ellipse cx="0" cy="-14" rx="13" ry="4.5" fill="${k}" stroke="#000" stroke-opacity=".6"/><ellipse cx="0" cy="-14" rx="6" ry="2" fill="#000" opacity=".5"/>`}
+  else{
+    const horn=`<path d="M-8,-17 C-26,-18 -42,-30 -38,-52 C-33,-40 -22,-31 -6,-27Z" fill="${k}" stroke="#000" stroke-opacity=".6" stroke-width="1.2"/><path d="M-12,-22 C-24,-24 -32,-32 -34,-44" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/>`;
+    s+=horn+`<g transform="scale(-1,1)">${horn}</g>`;
+    s+=`<rect x="-24" y="-16" width="48" height="8" rx="3" fill="${sh(k,-.25)}" stroke="#000" stroke-opacity=".6"/><circle cx="-17" cy="-12" r="1.6" fill="${sh(k,.4)}"/><circle cx="17" cy="-12" r="1.6" fill="${sh(k,.4)}"/>`;
+    const sk=m==='bone'?'#efe4c8':sh(k,-.35);
+    const eh=`<path d="M-9,-31 Q-16,-44 -10,-54 Q-11,-43 -5,-34Z" fill="${m==='bone'?'#efe4c8':k}" stroke="#000" stroke-opacity=".5"/>`;
+    s+=eh+`<g transform="scale(-1,1)">${eh}</g>`;
+    s+=`<path d="M-12,-32 Q-14,-14 0,-7 Q14,-14 12,-32 Q0,-38 -12,-32Z" fill="${sk}" stroke="#000" stroke-opacity=".65" stroke-width="1.2"/><path d="M-9,-26 L-2,-23 M9,-26 L2,-23" stroke="#000" stroke-width="2" stroke-opacity=".7"/>`;
+    s+=`<circle cx="-5" cy="-21" r="2.6" fill="${g||'#1a1210'}"/><circle cx="5" cy="-21" r="2.6" fill="${g||'#1a1210'}"/>${g?`<circle cx="-5" cy="-21" r="5" fill="${g}" opacity=".35"/><circle cx="5" cy="-21" r="5" fill="${g}" opacity=".35"/>`:''}<path d="M-4,-12 L-2,-9 L0,-12 L2,-9 L4,-12" stroke="#000" stroke-opacity=".6" fill="none"/>`;
+  }
+  s+=`<rect x="-4" y="-8" width="8" height="30" rx="2" fill="${p.a}"/>`;
+  for(let y=-6;y<20;y+=5)s+=`<path d="M-4,${y} L4,${y+4}" stroke="#000" stroke-opacity=".45" stroke-width="1.6"/>`;
+  s+=`<rect x="-5.5" y="-9" width="11" height="3" rx="1" fill="${k}"/><rect x="-5.5" y="19" width="11" height="3" rx="1" fill="${k}"/>`;
+  s+=`<path d="M0,21 L8,28 L0,40 L-8,28Z" fill="${k}" stroke="#000" stroke-opacity=".6"/><circle cx="0" cy="29" r="3" fill="${g||sh(k,.45)}"/>`;
+  return `<g transform="scale(1.08)">${s}</g>`;
+}
 function heroSVG(eq,u,run){
   const g=s=>eq[s]&&byId[eq[s]];
   const it={};for(const [k] of SLOTS)it[k]=g(k);
@@ -649,6 +678,15 @@ function heroSVG(eq,u,run){
     body+=mir(`<path d="M66,148 Q74,128 104,136 Q102,158 88,168 Q68,166 66,148Z" fill="${G}" stroke="${ap.d}" stroke-width="1.5"/><path d="M70,126 Q80,92 128,106 Q128,136 104,152 Q74,154 70,126Z" fill="${Lg}" stroke="${ap.d}" stroke-width="1.5"/><path d="M76,124 Q88,102 122,110" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" fill="none"/>${t>=3?`<path d="M70,126 Q74,154 104,152" stroke="${ap.k}" stroke-width="3" fill="none"/>`:''}${pd}`);
     if(ap.g){body+=`<path d="M150,128 L150,232" stroke="${ap.g}" stroke-width="2.5" opacity=".9"/>`+mir(`<path d="M118,150 Q132,160 146,156" stroke="${ap.g}" stroke-width="2" fill="none"/>`);
       body+=`<circle cx="150" cy="148" r="9" fill="${ap.g}" opacity=".35">${RM?'':`<animate attributeName="r" values="7;13;7" dur="1.4s" repeatCount="indefinite"/>`}</circle><circle cx="150" cy="148" r="5.5" fill="${ap.g}"/><circle cx="150" cy="148" r="2" fill="#fff"/>`}
+    if(t>=2){
+      body+=mir(`<path d="M113,131 Q130,122 147,127 L147,169 Q129,174 114,165" stroke="${ap.k}" stroke-width="1.6" fill="none" opacity=".9"/><path d="M120,142 q8,-7 16,0 q-8,7 -16,0Z" fill="none" stroke="${ap.k}" stroke-width="1.2" opacity=".9"/><circle cx="117" cy="164" r="1.8" fill="${sh(ap.k,.3)}"/><circle cx="128" cy="169" r="1.8" fill="${sh(ap.k,.3)}"/><circle cx="140" cy="170" r="1.8" fill="${sh(ap.k,.3)}"/>`);
+      body+=mir(`<circle cx="122" cy="188" r="1.6" fill="${sh(ap.k,.3)}"/><circle cx="122" cy="207" r="1.6" fill="${sh(ap.k,.3)}"/><circle cx="122" cy="226" r="1.6" fill="${sh(ap.k,.3)}"/>`);
+      body+=mir(`<path d="M108,256 L102,${t>=3?298:290} L128,${t>=3?306:298}" stroke="${ap.k}" stroke-width="1.5" fill="none" opacity=".85"/>`)+`<path d="M138,258 L141,${t>=3?310:302} L159,${t>=3?310:302} L162,258" stroke="${ap.k}" stroke-width="1.5" fill="none" opacity=".85"/>`;
+      for(const x of [112,124,136,164,176,188])body+=`<circle cx="${x}" cy="246.5" r="1.5" fill="${sh(ap.k,.35)}"/>`;
+      body+=mir(`<rect x="108" y="250" width="16" height="18" rx="3" fill="#4a3220" stroke="#1a0e06"/><path d="M108,256 L124,256" stroke="#1a0e06"/><circle cx="116" cy="259" r="1.6" fill="${ap.k}"/>`);
+      body+=mir(`<path d="M80,128 Q92,110 116,114 M84,139 Q96,124 118,127" stroke="${ap.k}" stroke-width="1.3" fill="none" opacity=".85"/><circle cx="98" cy="121" r="3.6" fill="${ap.g||sh(ap.k,.3)}" stroke="#000" stroke-opacity=".5"/>`);
+    }
+    if(t>=3&&!ap.g)body+=`<path d="M150,130 L163,147 L150,168 L137,147Z" fill="${ap.k}" stroke="#000" stroke-opacity=".6"/><path d="M150,136 L157,147 L150,160 L143,147Z" fill="none" stroke="#000" stroke-opacity=".45"/><circle cx="150" cy="148" r="3.2" fill="${sh(ap.k,.5)}"/>`;
   }
   // ---- helm ----
   const H=it.helm,hp=ps.helm;
@@ -668,23 +706,14 @@ function heroSVG(eq,u,run){
       if(hp.g)body+=mir(`<path d="M131,78 L145,82" stroke="${eye}" stroke-width="9" stroke-linecap="round" opacity=".35"/>`);
       body+=mir(`<path d="M132,78 L144,82" stroke="${hp.g?'#fff':eye}" stroke-width="3" stroke-linecap="round"/>`)+(hp.g?mir(`<path d="M132,78 L144,82" stroke="${eye}" stroke-width="2" stroke-linecap="round" opacity=".8"/>`):'');}
     if(t>=3)body+=`<path d="M114,90 Q108,22 150,14 Q192,22 186,90" stroke="${hp.k}" stroke-width="2.5" fill="none"/>`;
+    if(t>=2){body+=mir(`<path d="M121,60 Q127,36 145,25" stroke="${hp.k}" stroke-width="1.3" fill="none" opacity=".75"/><circle cx="119" cy="74" r="1.7" fill="${sh(hp.k,.3)}"/><circle cx="121" cy="86" r="1.7" fill="${sh(hp.k,.3)}"/><circle cx="121" cy="98" r="1.7" fill="${sh(hp.k,.3)}"/>`);
+      body+=`<path d="M150,34 L158,46 L150,58 L142,46Z" fill="${hp.k}" stroke="#000" stroke-opacity=".6"/><circle cx="150" cy="46" r="3" fill="${hp.g||sh(hp.k,.45)}"/>`;}
   }
   // ---- swinging arm + weapon ----
   const W=it.weapon;
   let arm=armSkin+fore;
-  if(W){const p=ps.weapon,m=p.m,bp=weaponPath(m);
-    let w='';
-    if(p.g)w+=`<path d="${bp}" fill="none" stroke="${p.g}" stroke-width="12" opacity=".35" stroke-linejoin="round">${RM?'':`<animate attributeName="opacity" values=".25;.5;.25" dur=".9s" repeatCount="indefinite"/>`}</path>`;
-    w+=`<path d="${bp}" fill="${U('gweapon')}" stroke="${p.d}" stroke-width="1.5" stroke-linejoin="round"/>`;
-    if(m==='bone')w+=`<circle cx="1" cy="-44" r="6" fill="#f4ead2" stroke="${p.d}"/><circle cx="1" cy="-96" r="5" fill="#f4ead2" stroke="${p.d}"/><path d="M-14,-62 L18,-62" stroke="${p.a}" stroke-width="4"/>`;
-    if(m==='iron')w+=`<path d="M-3,-24 L3,-24 L3,-150 L-3,-150Z" fill="${p.d}" opacity=".45"/><path d="M12,-20 L13,-160" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>`;
-    if(m==='fire')w+=`<path d="M15,-14 L22,-40 L15,-52 L24,-82 L15,-94 L24,-124 L13,-134 L17,-162 L0,-192" stroke="${p.k}" stroke-width="2.5" fill="none"/><path d="M-4,-30 L-4,-150" stroke="#ffd27a" stroke-width="2" opacity=".7"/>`;
-    if(m==='fur')w+=`<path d="M5,-14 Q18,-100 7,-204" stroke="${p.k}" stroke-width="2.5" fill="none"/>`;
-    if(m==='thunder')w+=`<path d="M15,-14 L17,-152 L0,-182 L-17,-152 L-15,-14" stroke="${p.k}" stroke-width="2.5" fill="none"/><path d="M0,-24 L7,-52 L-5,-74 L7,-104 L-5,-126 L4,-156" stroke="${p.g}" stroke-width="3" fill="none"/>`;
-    if(m==='dragon')w+=`<path d="M17,-14 L24,-60 L15,-72 L21,-152 L0,-200 L-21,-152 L-15,-72 L-24,-60 L-17,-14" stroke="${p.k}" stroke-width="2.5" fill="none"/><path d="M0,-26 L0,-176" stroke="${p.g}" stroke-width="3.5"/>`;
-    const gw=m==='fur'?14:26;
-    w+=`<rect x="${-gw}" y="-20" width="${gw*2}" height="9" rx="3" fill="${m==='fur'?p.k:sh(p.k,-.1)}" stroke="#000" stroke-opacity=".4"/>${m==='dragon'?`<path d="M-26,-16 L-38,-28 L-22,-22Z M26,-16 L38,-28 L22,-22Z" fill="${p.k}"/>`:''}<rect x="-3.5" y="-11" width="7" height="32" fill="${p.a}"/><path d="M-3.5,-4 L3.5,0 M-3.5,6 L3.5,10" stroke="#000" stroke-opacity=".4" stroke-width="2"/><circle cx="0" cy="24" r="5" fill="${p.k}"/>`;
-    arm+=`<g transform="translate(88,276) rotate(${run?166:-14})">${w}</g><ellipse cx="88" cy="277" rx="${L?12:9}" ry="${L?13:11}" fill="${L?U('llimbs'):'#d29b78'}"/>`;
+  if(W){const p=ps.weapon;
+    arm+=`<g transform="translate(88,276) rotate(${run?166:-14})">${weaponArt(p,I('wa'))}</g><ellipse cx="88" cy="277" rx="${L?12:9}" ry="${L?13:11}" fill="${L?U('llimbs'):'#d29b78'}"/>`;
   }
   if(run){
     const kf=L?U('glimbs'):U('skinL'),kb=L?U('llimbs'):'#c08866';
@@ -925,7 +954,7 @@ function iconSVG(it){
   if(it.s==='bg'){const B=it.bg,id='ic'+it.id;return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${B.sky[0]}"/><stop offset="1" stop-color="${B.sky[2]}"/></linearGradient></defs><rect width="48" height="48" fill="url(#${id})"/>${B.volcano?'':`<circle cx="34" cy="16" r="6" fill="${B.sun}"/>`}<path d="M0,34 L12,22 L20,28 L30,16 L40,26 L48,22 L48,48 L0,48Z" fill="${B.m1}"/>${B.volcano?'<path d="M18,30 L24,14 L30,30Z" fill="#ff5a1a"/>':''}${B.castle?'<rect x="30" y="20" width="4" height="14" fill="#000"/><rect x="34" y="26" width="10" height="8" fill="#000"/>':''}<rect y="40" width="48" height="8" fill="${B.gnd[0]}"/></svg>`}
   const p=SETS[it.t],id='ic'+it.id;
   const d=`<defs>${grad(id,sh(p.b,.35),p.d)}</defs>`,F=`url(#${id})`,K=p.k;
-  const s={weapon:`<g transform="translate(14,40) rotate(40) scale(.19)"><path d="${weaponPath(p.m)}" fill="${F}" stroke="${K}" stroke-width="6"/><rect x="-26" y="-20" width="52" height="10" fill="${K}"/><rect x="-4" y="-10" width="8" height="34" fill="${p.a}"/></g>`,
+  const s={weapon:`<g transform="translate(11,43) rotate(42) scale(.18)">${weaponArt(p,'iw'+it.id)}</g>`,
    armor:`<path d="M10,14 Q24,8 38,14 L42,20 Q42,32 36,38 L34,42 L14,42 L12,38 Q6,32 6,20Z" fill="${F}" stroke="${K}" stroke-width="1.5"/><path d="M4,16 Q8,8 18,11 Q16,20 10,22Z M44,16 Q40,8 30,11 Q32,20 38,22Z" fill="${F}" stroke="${K}"/>`,
    helm:`<path d="M12,30 Q10,8 24,6 Q38,8 36,30 L32,38 L31,22 Q24,19 17,22 L16,38Z" fill="${F}" stroke="${K}" stroke-width="1.5"/><path d="M14,12 Q6,6 6,0 M34,12 Q42,6 42,0" stroke="${K}" stroke-width="3"/>`,
    limbs:`<path d="M16,6 L30,6 L32,30 L14,30Z" fill="${F}" stroke="${K}" stroke-width="1.5"/><ellipse cx="23" cy="35" rx="10" ry="8" fill="${F}" stroke="${K}"/><path d="M16,12 L6,4 L18,8Z" fill="${K}"/>`,
@@ -1093,7 +1122,7 @@ function renderGacha(){
   if(!$('gBanner').innerHTML){let r='';for(let i=0;i<24;i++){const a=i*15*Math.PI/180;r+=`<path d="M250,90 L${250+Math.cos(a)*400},${90+Math.sin(a)*400} L${250+Math.cos(a+.13)*400},${90+Math.sin(a+.13)*400}Z" fill="#ffd24a" opacity="${i%2?.08:.16}"/>`}
     const sw=byId.gw7,p7=SETS[7];
     $('gBanner').innerHTML=`<defs><radialGradient id="bnr" cx=".7" cy=".45" r=".7"><stop offset="0" stop-color="#5a3a10"/><stop offset=".6" stop-color="#1a1020"/><stop offset="1" stop-color="#08060c"/></radialGradient><linearGradient id="bsw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${p7.d}"/></linearGradient></defs><rect width="360" height="200" fill="url(#bnr)"/>${r}<circle cx="250" cy="90" r="70" fill="#7fe8ff" opacity=".12"/>
-    <g transform="translate(250,180) rotate(28) scale(.9)"><path d="${weaponPath('dragon')}" fill="none" stroke="#7fe8ff" stroke-width="14" opacity=".35"/><path d="${weaponPath('dragon')}" fill="url(#bsw)" stroke="${p7.k}" stroke-width="3"/><path d="M0,-26 L0,-176" stroke="#7fe8ff" stroke-width="4"/><rect x="-28" y="-20" width="56" height="10" rx="3" fill="${p7.k}"/><rect x="-4" y="-10" width="8" height="34" fill="${p7.a}"/></g>
+    <g transform="translate(250,188) rotate(28) scale(.82)">${weaponArt(p7,'bnw')}</g>
     <g transform="translate(112,10) scale(.52)">${chestSVG('#ffd24a').replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`;}
   $('gDot').hidden=S.gold<GACHA.one;
 }
