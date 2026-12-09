@@ -541,6 +541,7 @@ function weaponArt(p,u){
   let s=`<defs><linearGradient id="${u}e" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${sh(p.b,.55)}"/><stop offset=".45" stop-color="${p.b}"/><stop offset="1" stop-color="${sh(p.b,-.35)}"/></linearGradient><linearGradient id="${u}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${sh(p.d,.3)}"/><stop offset="1" stop-color="${p.d}"/></linearGradient></defs>`;
   if(g)s+=`<path d="${bp}" fill="none" stroke="${g}" stroke-width="16" stroke-linejoin="round" opacity=".28">${RM?'':'<animate attributeName="opacity" values=".16;.42;.16" dur="1.6s" repeatCount="indefinite"/>'}</path>`;
   s+=`<path d="${bp}" fill="url(#${u}e)" stroke="#000" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round"/>`;
+  s+=`<g transform="translate(-2,-3) scale(.84,.97)"><path d="${bp}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" stroke-linejoin="round"/></g>`;
   if(m!=='fur')s+=`<g transform="translate(0,-4) scale(.6,.93)"><path d="${bp}" fill="url(#${u}c)"/></g>`;
   else s+=`<path d="M-5,-16 Q1,-112 6,-196" stroke="${sh(p.b,.5)}" stroke-width="2" fill="none" opacity=".7"/>`;
   if(g)s+=`<g transform="translate(0,-10) scale(${m==='fur'?.16:.2},.8)"><path d="${bp}" fill="${g}">${RM?'':'<animate attributeName="opacity" values=".65;1;.65" dur="1.2s" repeatCount="indefinite"/>'}</path></g>`;
@@ -565,6 +566,15 @@ function weaponArt(p,u){
   s+=`<path d="M0,21 L8,28 L0,40 L-8,28Z" fill="${k}" stroke="#000" stroke-opacity=".6"/><circle cx="0" cy="29" r="3" fill="${g||sh(k,.45)}"/>`;
   return `<g transform="scale(1.08)">${s}</g>`;
 }
+// ===== 3D shading: every material shape gets a light-from-upper-left overlay =====
+const shdDef=u=>`<radialGradient id="shd${u}" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".33" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient><linearGradient id="rim${u}" x1="0" y1="0" x2="1" y2="0"><stop offset=".78" stop-color="#fff" stop-opacity="0"/><stop offset=".95" stop-color="#ffd6a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffd6a8" stop-opacity="0"/></linearGradient>`;
+function shade3d(str,u){
+  return str.replace(/<(path|ellipse|rect|circle)\b([^>]*?)\sfill="url\(#([\w-]+)\)"([^>]*?)\/>/g,(m,tag,a,id,b)=>{
+    if(/^(shd|rim|sl|au|fl|spot|sc|thrust)/.test(id))return m;
+    const at=(a+b).replace(/\s(stroke[\w-]*|id|class|filter|opacity)="[^"]*"/g,'');
+    return m+`<${tag}${at} fill="url(#shd${u})" pointer-events="none"/><${tag}${at} fill="url(#rim${u})" pointer-events="none"/>`;
+  });
+}
 function heroSVG(eq,u,run){
   const g=s=>eq[s]&&byId[eq[s]];
   const it={};for(const [k] of SLOTS)it[k]=g(k);
@@ -575,7 +585,7 @@ function heroSVG(eq,u,run){
   <radialGradient id="${I('rim')}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9a5a" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>`;
   for(const k in ps){const p=ps[k];defs+=grad(I('g'+k),sh(p.b,.25),p.d)+grad(I('l'+k),sh(p.b,.55),p.b)}
   let back='',body='',front='';
-  back+=`<ellipse cx="150" cy="260" rx="150" ry="220" fill="${U('rim')}"/><ellipse cx="150" cy="440" rx="96" ry="12" fill="#000" opacity=".6"/>`;
+  back+=`<ellipse cx="150" cy="260" rx="150" ry="220" fill="${U('rim')}"/><ellipse cx="150" cy="441" rx="110" ry="15" fill="#000" opacity=".35"/><ellipse cx="150" cy="440" rx="80" ry="9" fill="#000" opacity=".55"/>`;
   // ---- aura ----
   const E=it.aura;
   if(E){const p=SETS[E.t],col=p.g||'#fff3c4';
@@ -940,7 +950,7 @@ function monsterSVG(m,u,run){
   if(run)flash=`<g id="monFlash" fill="#fff" opacity="0">${sil}</g>`;
   return {defs,body:`<g>${hit}<g>${breathe}${s}${flash}</g></g>`};
 }
-function monsterMini(m,u,vb){const r=monsterSVG(m,u,false);return `<svg viewBox="${vb||'-20 -30 280 260'}" aria-hidden="true"><defs>${r.defs}</defs>${r.body}</svg>`}
+function monsterMini(m,u,vb){const r=monsterSVG(m,u,false);return `<svg viewBox="${vb||'-20 -30 280 260'}" aria-hidden="true"><defs>${r.defs}${shdDef(u)}</defs>${shade3d(r.body,u)}</svg>`}
 
 
 // ===== icons =====
@@ -960,7 +970,7 @@ function iconSVG(it){
    limbs:`<path d="M16,6 L30,6 L32,30 L14,30Z" fill="${F}" stroke="${K}" stroke-width="1.5"/><ellipse cx="23" cy="35" rx="10" ry="8" fill="${F}" stroke="${K}"/><path d="M16,12 L6,4 L18,8Z" fill="${K}"/>`,
    cape:it.t===3||it.t===6?`<path d="M24,22 L6,6 L9,16 L2,16 L8,24 L2,30 L10,32 L8,40 L24,32Z M24,22 L42,6 L39,16 L46,16 L40,24 L46,30 L38,32 L40,40 L24,32Z" fill="${F}" stroke="${K}"/>`:`<path d="M16,8 Q24,6 32,8 Q38,26 40,42 L8,42 Q10,26 16,8Z" fill="${F}" stroke="${K}" stroke-width="1.5"/>`,
    aura:`<path d="M24,4 L28,18 L42,12 L32,24 L44,32 L28,30 L24,44 L20,30 L4,32 L16,24 L6,12 L20,18Z" fill="${p.g||'#fff3c4'}" opacity=".9"/><circle cx="24" cy="25" r="6" fill="#fff"/>`}[it.s];
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${d}${s}</svg>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs>${shdDef('i'+it.id)}</defs>${d}${shade3d(s,'i'+it.id)}</svg>`;
 }
 
 // ===== render =====
@@ -970,8 +980,9 @@ function renderHero(force){
   const key=JSON.stringify([S.eq,run,eq2,S.boss.i,S.boss.cyc]);
   if(!force&&key===heroKey)return;heroKey=key;
   const h=heroSVG(gearOnly(S.eq),'a',run),mo=monsterSVG(mon(),'m',run),sc=MONS[S.boss.i].big?1.42:1.3;
-  $('hero1').innerHTML=`<defs>${h.defs}${mo.defs}</defs><g transform="translate(-40,0)">${h.back}</g><g id="monMove"><g transform="translate(${sc>1.3?176:190},${440-222*sc}) scale(${sc})">${mo.body}</g></g><g id="heroMove" transform="translate(-40,0)">${h.body}</g><g transform="translate(-40,0)">${h.fx}${h.front}</g>`;
-  const h2=heroSVG(gearOnly(eq2),'b',false);
+  h.body=shade3d(h.body,'a');h.back=shade3d(h.back,'a');mo.body=shade3d(mo.body,'a');h.defs+=shdDef('a');
+  $('hero1').innerHTML=`<defs>${h.defs}${mo.defs}</defs><g transform="translate(-40,0)">${h.back}</g><g id="monMove"><g transform="translate(${sc>1.3?176:190},${440-222*sc}) scale(${sc})"><ellipse cx="125" cy="219" rx="118" ry="10" fill="#000" opacity=".5"/>${mo.body}</g></g><g id="heroMove" transform="translate(-40,0)">${h.body}</g><g transform="translate(-40,0)">${h.fx}${h.front}</g>`;
+  const h2=heroSVG(gearOnly(eq2),'b',false);h2.body=shade3d(h2.body,'b');h2.back=shade3d(h2.back,'b');h2.defs+=shdDef('b');
   $('hero2').innerHTML=`<defs>${h2.defs}</defs>${h2.back}${h2.body}${h2.front}`;
   $('bg1').innerHTML=bgSVG(byId[S.eq.bg],'x');$('bg2').innerHTML=bgSVG(byId[eq2.bg||S.eq.bg],'y');
   $('trying').hidden=!(sel&&byId[sel].s!=='skill'&&S.eq[byId[sel].s]!==sel);
