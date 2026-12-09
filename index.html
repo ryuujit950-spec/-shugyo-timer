@@ -11,7 +11,7 @@
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, game-like, hunting-RPG
    IDEA a hunter's camp: study minutes are hunting time; each minute drops coins and damages the target monster
@@ -228,6 +228,84 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 10px);width:10px;height:10px;
 @keyframes tw{50%{opacity:.2}}
 @media(prefers-reduced-motion:reduce){.p,.em,.sn,.tw,.go.on,.rays,.fxTap{animation:none}.wall,.scrim{transition:none}}
 @media(max-height:680px){.go{width:78px;height:78px;font-size:17px}.hours{height:60px}.week{height:76px}}
+
+/* ===== hunter UI skin (MH-style frames; one panel, one button, one radius scale) ===== */
+:root{--bg:#0a0b0d;--panel:#121317;--line:#3a3022;--ink:#ece6d6;--mute:#a59f90;--gold:#e8c170;--frame:#7a6034;--frameHi:#d8b26a}
+body,.app{background:#0a0b0d}
+header{background:linear-gradient(#141519,#0a0b0d);border-bottom:1px solid #2a2318}
+h1{font:800 22px/1.05 "Shippori Mincho B1",serif;background:linear-gradient(#fff3d0,#e8c170 55%,#a8803e);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.04em}
+h2{font:800 17px/1.2 "Shippori Mincho B1",serif;color:var(--gold);letter-spacing:.04em}
+.menu{border-radius:4px;background:#121317;border-color:var(--frame);color:var(--frameHi)}
+.chip{border-radius:4px;background:linear-gradient(#17181d,#0e0f12);border-color:var(--frame)}
+.panel{position:relative;border-radius:4px;background:linear-gradient(#16171c,#0e0f12);border:1px solid var(--frame);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #241d13,0 2px 0 #000}
+.panel::before,.panel::after{content:"";position:absolute;top:-4px;width:7px;height:7px;background:var(--frameHi);transform:rotate(45deg);box-shadow:0 0 0 2px #0a0b0d}
+.panel::before{left:12px}.panel::after{right:12px}
+.stage{border-radius:4px;border:1px solid var(--frame);box-shadow:inset 0 0 0 1px #000,0 2px 0 #000}
+.btn{border-radius:3px;background:linear-gradient(#1d1e24,#121317);border:1px solid var(--frame);color:var(--ink);font-weight:700;transition:transform .12s,filter .12s,border-color .12s}
+.btn:hover{border-color:var(--frameHi);filter:brightness(1.12)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.pri{background:linear-gradient(#f4d58e,#d8a648 55%,#9a6c24);color:#1a1206;border-color:#f4d58e;box-shadow:inset 0 1px 0 #fff6d6,0 2px 0 #000}
+.lv{font:800 26px/1 "Shippori Mincho B1",serif;color:var(--gold)}
+.st2 span{border-radius:3px;background:#0a0b0dd9;border:1px solid var(--frame)}
+.boss{border-radius:3px;background:linear-gradient(#0d0e11ee,#16171bee);border:1px solid var(--frame);box-shadow:inset 0 0 0 1px #000}
+.bname span{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:15px;letter-spacing:.04em}
+.hp{position:relative;height:10px;border-radius:1px;background:#2a0808;border:1px solid #000;box-shadow:0 0 0 1px var(--frame)}
+.hp i{background:linear-gradient(#ff7a5a,#c8281a 70%,#8a1408)}
+.hp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#000a calc(10% - 1px) 10%)}
+.trainLbl{border-radius:3px;background:linear-gradient(#c8402e,#8a2018);border:1px solid #ff9a7a;font-family:"Shippori Mincho B1",serif;font-weight:800;letter-spacing:.1em}
+.goal{border-radius:1px;background:#0a1a0e;border:1px solid #000;box-shadow:0 0 0 1px var(--frame)}
+.goal i{background:linear-gradient(#7ae08a,#2e9a48 70%,#1a6a2e)}
+.nextc{display:none!important}
+.goRing{--p:0%;width:112px;height:112px;border-radius:50%;padding:7px;background:conic-gradient(var(--gold) var(--p),#2a2318 0);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000;flex:none;transition:background .3s}
+.goRing .go{width:98px;height:98px;border:2px solid #000;box-shadow:inset 0 0 0 2px #f4d58e66,0 0 0 1px var(--frame);font:800 22px "Shippori Mincho B1",serif;letter-spacing:.06em}
+.goRing .go.on{box-shadow:inset 0 0 0 2px #ffb3a066,0 0 0 1px #ff9a7a}
+.clock{color:#fff6e0;text-shadow:0 0 18px #e8c17033}
+nav{background:linear-gradient(#141519,#0a0b0d);border-top:1px solid var(--frame);box-shadow:inset 0 1px 0 #000}
+nav button{position:relative;transition:color .15s}
+nav button[aria-current=page]{color:var(--gold)}
+nav button[aria-current=page]::before{content:"";position:absolute;top:-5px;left:50%;width:8px;height:8px;margin-left:-4px;background:var(--frameHi);transform:rotate(45deg);box-shadow:0 0 0 2px #0a0b0d}
+.seg{border-radius:4px;background:#0a0b0d;border-color:var(--frame)}
+.seg button{border-radius:2px;font-family:"Shippori Mincho B1",serif;font-weight:800;letter-spacing:.06em}
+.seg button[aria-pressed=true]{background:linear-gradient(#24252b,#16171c);color:var(--gold);box-shadow:inset 0 -2px 0 var(--frameHi)}
+.tabs{gap:0;border-bottom:1px solid var(--frame)}
+.tabs button{border:0;border-radius:0;background:transparent;color:var(--mute);font-weight:700;transition:color .12s}
+.tabs button[aria-pressed=true]{background:linear-gradient(transparent,#e8c17022);color:var(--gold);border:0;box-shadow:inset 0 -2px 0 var(--frameHi);font-weight:700}
+/* equipment box: square slots with rarity colour */
+.items{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.item{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px;border-radius:3px;background:linear-gradient(#17181d,#0e0f12);border:1px solid #2a2318;text-align:center;transition:transform .14s,border-color .14s,box-shadow .14s}
+.item:hover{transform:translateY(-2px);border-color:var(--rc)}
+.item.sel{border-color:var(--frameHi);box-shadow:0 0 0 1px var(--frameHi),0 0 14px #e8c17055}
+.item svg{width:100%;height:auto;aspect-ratio:1;border-radius:2px;border:2px solid var(--rc);background:radial-gradient(circle at 50% 40%,#2a2620,#0c0d10 75%);grid-row:auto}
+.item .nm{font-size:12px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .pr{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .pr .rb{display:none}
+.item .sv,.item .st{display:none}
+.item .rare{position:absolute;left:7px;top:7px;font:700 10px/1 "Zen Kaku Gothic New";color:#0a0b0d;background:var(--rc);padding:2px 4px;border-radius:2px}
+.item .eqb{position:absolute;right:7px;top:7px;width:18px;height:18px;border-radius:2px;background:var(--gold);color:#1a1206;font:800 12px/18px "Shippori Mincho B1",serif}
+.item.lock svg{filter:brightness(.3) saturate(.4)}
+.detail{border-radius:3px;background:linear-gradient(#17181d,#0e0f12);border-color:var(--frameHi);box-shadow:inset 0 0 0 1px #000}
+.detail b{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:16px}
+/* quest board: parchment cards */
+.mis{background:linear-gradient(#efe3c6,#ddcba3);color:#2a2014;border:1px solid var(--frame);border-radius:2px;padding:10px 12px;margin-top:8px;box-shadow:inset 0 0 22px #b89a6a66,0 2px 0 #000}
+.mis:first-of-type{border-top:1px solid var(--frame)}
+.mis .mt{font-family:"Shippori Mincho B1",serif;font-weight:800}
+.mis .mp{color:#5a4a32}
+.mis .mb{background:#c8b48a;border:1px solid #8a6d3b}
+.mis .mb i{background:linear-gradient(#c84a2a,#8a2a14)}
+.mis .done{color:#b8322a;border:2px solid #b8322a;border-radius:3px;padding:2px 8px;transform:rotate(-8deg);font-family:"Shippori Mincho B1",serif;font-weight:800;background:#efe3c6cc}
+.mis .btn{background:linear-gradient(#3a2e1e,#1e170e);color:#f4e6c6;border-color:#5a4426}
+.mis .btn.pri{background:linear-gradient(#f4d58e,#d8a648 55%,#9a6c24);color:#1a1206}
+.target svg,.dex div{border-radius:3px;border:1px solid var(--frame)}
+.dex div{background:linear-gradient(#17181d,#0e0f12)}
+/* reward titles */
+.fxT{font:800 clamp(34px,11vw,56px)/1.1 "Shippori Mincho B1",serif;letter-spacing:.08em}
+.fxStats{border-radius:3px;border-color:var(--frame);background:#0a0b0de6}
+.fxBig{font-family:"Shippori Mincho B1",serif;font-weight:800}
+.gcard{border-radius:4px}
+.banner{border-radius:4px;border-color:var(--frame)}
+.gbtn{border-radius:3px}
+.list li{border-top-color:#2a2318}
+@media(prefers-reduced-motion:reduce){.item,.btn,.goRing{transition:none}}
 </style>
 </head>
 <body>
@@ -264,7 +342,7 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 10px);width:10px;height:10px;
             <div class="clock" id="clock">0:00:00</div>
             <div class="sub" id="tsub"></div>
           </div>
-          <button class="go" id="go">開始</button>
+          <div class="goRing" id="goRing"><button class="go" id="go">開始</button></div>
         </div>
         <div class="nextc" id="nextWrap" hidden><i id="nextBar"></i></div>
         <div class="mini"><span>今日 <b id="hToday">0分</b></span><span class="sub" id="hGoal"></span></div>
@@ -837,6 +915,9 @@ function monsterMini(m,u,vb){const r=monsterSVG(m,u,false);return `<svg viewBox=
 
 
 // ===== icons =====
+const RARE=['#bdbdbd','#d8d8d8','#8fd16a','#5ac8e6','#4a8dff','#ff6a5a','#ff9a3a'];
+function rcOf(it){return it.gacha?RCOL[it.rar]:it.s==='skill'?'#e8c170':it.s==='bg'?'#9ab0c8':RARE[it.t]||'#bdbdbd'}
+function badgeOf(it){return `<span class="rare">${it.gacha?it.rar:it.s==='skill'?'技':it.s==='bg'?'背景':'RARE '+it.t}</span>${S.eq[it.s]===it.id||(it.s==='skill'&&S.owned.includes(it.id))?'<span class="eqb">E</span>':''}`}
 function iconSVG(it){
   if(it.s==='skill'){const c=it.rar==='SSR'?'#7fe8ff':it.rar==='SR'?'#ffb08a':'#ffd27a';
     const g={thrust:'<path d="M6,26 L40,22 L40,26 L6,30Z" fill="#fff"/><path d="M10,20 L22,22 M10,34 L22,30" stroke="'+c+'" stroke-width="2"/>',jump:'<path d="M10,40 Q14,8 34,8 L30,40" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/><path d="M8,40 L40,40" stroke="#fff" stroke-width="2"/>',spin:'<circle cx="24" cy="24" r="14" fill="none" stroke="'+c+'" stroke-width="4" stroke-dasharray="60 30"/><path d="M36,12 L40,22 L30,20Z" fill="'+c+'"/>',kickx:'<path d="M8,30 L30,26 L30,34 L8,36Z M30,24 L40,22 L42,36 L30,36Z" fill="'+c+'"/><path d="M38,12 l4,-6 M42,18 l6,-2 M34,10 l0,-6" stroke="#ffe14a" stroke-width="2.5"/>',ougi:'<path d="M24,4 Q44,20 30,44 Q38,22 24,4Z" fill="'+c+'"/><circle cx="20" cy="26" r="12" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="40 20"/>'}[it.move];
@@ -873,7 +954,7 @@ function renderTimer(){
   $('clock').textContent=`${Math.floor(e/3600)}:${pad(Math.floor(e/60)%60)}:${pad(Math.floor(e)%60)}`;
   $('go').textContent=S.run?'終了':'開始';$('go').classList.toggle('on',!!S.run);
   $('tsub').innerHTML=!S.run?'押すと狩猟開始。1分ごとに10Gとダメージ':capped?'長時間たったので停止中。終了して時間を直してください':`${hm(S.run)}から狩猟中 ・ <em>+${(S.runPaid||0)*PER_MIN}G</em> ・ 次まで${60-Math.floor(e)%60}秒`;
-  $('nextWrap').hidden=!S.run;$('nextBar').style.width=(capped?100:(e%60)/60*100)+'%';
+  $('goRing').style.setProperty('--p',(S.run?(capped?100:(e%60)/60*100):0)+'%');$('nextWrap').hidden=!S.run;$('nextBar').style.width=(capped?100:(e%60)/60*100)+'%';
   $('trainLbl').hidden=!S.run;
   if(shownGold===null)setGold(S.gold);
 }
@@ -934,10 +1015,10 @@ function renderShop(){
   $('items').innerHTML=ITEMS.filter(i=>i.s===tab).map(it=>{
     const own=S.owned.includes(it.id),on=S.eq[it.s]===it.id;
     if(it.gacha){const st=on?'<span class="eqd">装備中</span>':own?'所持':'ガチャで入手';
-      if(it.s==='skill'&&own)return `<button class="item${sel===it.id?' sel':''}" data-id="${it.id}">${iconSVG(it)}<div class="nm">${it.n}</div><div class="pr"><span class="rb ${it.rar}" style="--rc:${RCOL[it.rar]}">${it.rar}</span> ガチャ限定</div><div class="sv">${itemStat(it)}</div><div class="st"><span class="eqd">習得済み</span></div></button>`;
-      return `<button class="item${own?'':' lock'}${sel===it.id?' sel':''}" data-id="${it.id}">${iconSVG(it)}<div class="nm">${it.n}</div><div class="pr"><span class="rb ${it.rar}" style="--rc:${RCOL[it.rar]}">${it.rar}</span> ガチャ限定</div><div class="sv">${itemStat(it)}</div><div class="st">${st}</div></button>`}
+      if(it.s==='skill'&&own)return `<button class="item${sel===it.id?' sel':''}" data-id="${it.id}" style="--rc:${rcOf(it)}">${iconSVG(it)}${badgeOf(it)}<div class="nm">${it.n}</div><div class="pr"><span class="rb ${it.rar}" style="--rc:${RCOL[it.rar]}">${it.rar}</span> ガチャ限定</div><div class="sv">${itemStat(it)}</div><div class="st"><span class="eqd">習得済み</span></div></button>`;
+      return `<button class="item${own?'':' lock'}${sel===it.id?' sel':''}" data-id="${it.id}" style="--rc:${rcOf(it)}">${iconSVG(it)}${badgeOf(it)}<div class="nm">${it.n}</div><div class="pr"><span class="rb ${it.rar}" style="--rc:${RCOL[it.rar]}">${it.rar}</span> ガチャ限定</div><div class="sv">${itemStat(it)}</div><div class="st">${st}</div></button>`}
     const st=it.s==='skill'&&own?'<span class="eqd">習得済み</span>':on?'<span class="eqd">装備中</span>':own?'所持':S.gold>=it.p?'購入できます':`あと${fmtMin((it.p-S.gold)/PER_MIN)}`;
-    return `<button class="item${sel===it.id?' sel':''}" data-id="${it.id}">${iconSVG(it)}<div class="nm">${it.n}</div><div class="pr">${own?'購入済み':it.p?it.p.toLocaleString()+' G':'無料'}</div><div class="sv">${itemStat(it)}</div><div class="st">${st}</div></button>`}).join('');
+    return `<button class="item${sel===it.id?' sel':''}" data-id="${it.id}" style="--rc:${rcOf(it)}">${iconSVG(it)}${badgeOf(it)}<div class="nm">${it.n}</div><div class="pr">${own?'購入済み':it.p?it.p.toLocaleString()+' G':'無料'}</div><div class="sv">${itemStat(it)}</div><div class="st">${st}</div></button>`}).join('');
   const d=$('detail');
   if(!sel){d.hidden=true;return}
   const it=byId[sel],own=S.owned.includes(it.id),on=S.eq[it.s]===it.id;
@@ -1080,7 +1161,7 @@ function runFx(){
     html=`<div class="fxT" style="font-size:clamp(30px,9vw,44px)">修行タイマー</div><div class="fxS">勉強した時間で、ハンターを育てるアプリ</div><div class="fxStats" style="text-align:left;max-width:320px;line-height:1.6"><div>① 勉強を始めるときに「開始」を押す</div><div>② 1分ごとにコイン10Gと、モンスターへのダメージ。Duolingoなど他のアプリに切り替えても時間は進みます</div><div>③ ゴールドで武具屋の装備を買って強くなる。クエストの毎日ミッションでボーナスも</div><div class="sub">右にスワイプで設定（音のオン/オフなど）</div></div>`;
     play('tap');}
   if(f.k==='kill'){ray='#ff7a3a';
-    html=`<div class="fxT">討伐成功！</div><div style="width:min(260px,70vw)">${monsterMini(MONS[f.m.idx],'k')}</div><div class="fxBig">${esc(f.m.n)}</div><div class="fxStats"><div>報酬 <span class="up">+${f.m.rw.toLocaleString()}G</span></div></div><div class="fxS">次の相手：${esc(f.next.n)}</div>`;
+    html=`<div class="fxT">狩猟成功！</div><div style="width:min(260px,70vw)">${monsterMini(MONS[f.m.idx],'k')}</div><div class="fxBig">${esc(f.m.n)}</div><div class="fxStats"><div>報酬 <span class="up">+${f.m.rw.toLocaleString()}G</span></div></div><div class="fxS">次の相手：${esc(f.next.n)}</div>`;
     play('kill');}
   ov.style.setProperty('--ray',ray);box.innerHTML=html;
   box.style.animation='none';void box.offsetWidth;box.style.animation='';
