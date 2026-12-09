@@ -308,6 +308,7 @@ nav button[aria-current=page]::before{content:"";position:absolute;top:-5px;left
 @media(prefers-reduced-motion:reduce){.item,.btn,.goRing{transition:none}}
 
 .icimg{display:block;object-fit:contain}
+.icimg.bgic{object-fit:cover;padding:0!important}
 .item .icimg{width:100%;aspect-ratio:1;border:2px solid var(--rc);border-radius:2px;background:radial-gradient(circle at 50% 40%,#2a2620,#0c0d10 75%);padding:3px}
 .lineup .icimg{width:100%;aspect-ratio:1;border-radius:4px;background:radial-gradient(circle at 50% 40%,#2a2433,#0e0f14);border:2px solid var(--rc);padding:3px}
 .fxIcon .icimg{width:170px;height:170px;border-radius:12px;background:radial-gradient(circle,#3a2a10,#0e0f14 70%);box-shadow:0 0 40px var(--ray,#f2b544);padding:8px}
@@ -318,6 +319,11 @@ nav button[aria-current=page]::before{content:"";position:absolute;top:-5px;left
 .target{grid-template-columns:130px minmax(0,1fr)}
 .dex .mimg{height:56px}
 .dex .lock .mimg{filter:brightness(0)}
+.fximg{position:absolute;z-index:3;pointer-events:none;mix-blend-mode:screen;transform:translate(-50%,-50%);max-width:none}
+.gearbar{display:flex;gap:4px;justify-content:flex-end}
+.gearbar .gs{width:34px;height:34px;border:2px solid var(--rc,#ffffff30);border-radius:3px;background:radial-gradient(circle at 50% 40%,#2a2620ee,#0c0d10ee 75%);display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 0 #000}
+.gearbar .gs img,.gearbar .gs svg{width:100%;height:100%;object-fit:contain;padding:2px}
+.gearbar .gs.empty{font:700 10px "Shippori Mincho B1",serif;color:#ffffff55;border-style:dashed}
 .wprev{position:absolute;right:3%;top:5%;height:90%;width:46%;object-fit:contain;z-index:1;filter:drop-shadow(0 6px 14px #000)}
 </style>
 </head>
@@ -346,6 +352,7 @@ nav button[aria-current=page]::before{content:"";position:absolute;top:-5px;left
             <div class="hp"><i id="bHp"></i></div>
             <div class="bnote" id="bNote" hidden></div>
           </div>
+          <div class="gearbar" id="gearbar" aria-label="装備中"></div>
         </div>
         <div class="trainLbl" id="trainLbl" hidden>狩猟中</div>
       </div>
@@ -539,6 +546,11 @@ const WIMG={w1:{W:405,H:604,g:[.14,.86],tp:[.93,.03]},w2:{W:608,H:402,g:[.86,.14
  gw8:{W:301,H:640,g:[.68,.12],tp:[.1,.97]},gw7:{W:457,H:620,g:[.14,.88],tp:[.88,.05]},gw9:{W:585,H:422,g:[.12,.86],tp:[.97,.05]}};
 for(const k in WIMG){const c=WIMG[k],dx=(c.tp[0]-c.g[0])*c.W,dy=(c.tp[1]-c.g[1])*c.H;c.a=Math.atan2(dy,dx)*180/Math.PI;c.L=Math.hypot(dx,dy);byId[k].img='img/'+k+'.webp'}
 [[829,548],[853,566],[900,573],[863,490],[776,519],[833,547]].forEach(([W,H],i)=>{MONS[i].img='img/m'+i+'.webp';MONS[i].iw=W;MONS[i].ih=H});
+['a1','a2','a3','a4','a5','a6','ga7','ga9','ga8','h1','h2','h3','h4','h5','h6','gh7','gh8','l1','l2','l3','l4','l5','l6','gl7','gl8','c1','c2','c3','c4','c5','c6','gc7','gc8','e1','e3','e4','e5','e6','ge7','ge8'].forEach(k=>{if(byId[k])byId[k].img='img/'+k+'.webp'});
+['b0','b2','b3','gbT','gbS'].forEach(k=>{byId[k].bgimg='img/bg_'+k+'.webp';byId[k].img=byId[k].bgimg});
+const CAPE_IMG={c1:{w:250,y:118,W:514,H:483},c2:{w:300,y:116,W:512,H:345},c3:{w:400,y:62,W:519,H:334},c4:{w:300,y:108,W:482,H:342},c5:{w:300,y:112,W:520,H:346},c6:{w:400,y:72,W:520,H:315},gc7:{w:430,y:50,W:510,H:336},gc8:{w:310,y:100,W:520,H:346}};
+const AURA_IMG={e1:[266,640],e3:[304,640],e4:[305,635],e5:[301,640],e6:[301,633],ge7:[320,640],ge8:[282,633]};
+const HIT_IMG={slash:'fx_jump',jump:'fx_jump',thrust:'fx_thrust',spin:'fx_spin',kick:'fx_crit',ougi:'fx_ougi'};
 const HERO_IMG={src:'img/hero.webp',x:42,y:62,w:206,h:380,hand:[166,214]};
 const RANKS=[[1,'見習いハンター'],[4,'下位ハンター'],[8,'上位ハンター'],[12,'G級ハンター'],[17,'歴戦の狩人'],[23,'英雄'],[30,'伝説の狩人']];
 const FRESH=()=>({gold:0,owned:['b0'],eq:{bg:'b0'},run:null,runPaid:0,ses:[],goal:120,longH:3,t:0,lv:null,boss:{i:0,dmg:0,cyc:0},kills:{},mis:null,dmgLog:{},snd:true,sndSw:true,pity:0,pulls:0,dv:2});
@@ -895,6 +907,7 @@ function credit(fromLoad){
 
 // ===== drawing: background =====
 function bgSVG(it,u){
+  if(it.bgimg)return `<image href="${it.bgimg}" x="-120" y="0" width="640" height="500" preserveAspectRatio="xMidYMax slice"/><rect width="400" height="500" fill="url(#bgv${u})"/><defs><linearGradient id="bgv${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>`;
   const B=it.bg,I=n=>n+u;
   let s=`<defs><linearGradient id="${I('sky')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${B.sky[0]}"/><stop offset=".55" stop-color="${B.sky[1]}"/><stop offset=".85" stop-color="${B.sky[2]}"/></linearGradient>
   <radialGradient id="${I('gl')}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${B.glow}" stop-opacity=".8"/><stop offset=".35" stop-color="${B.glow}" stop-opacity=".25"/><stop offset="1" stop-color="${B.glow}" stop-opacity="0"/></radialGradient>
@@ -978,7 +991,7 @@ const RARE=['#bdbdbd','#d8d8d8','#8fd16a','#5ac8e6','#4a8dff','#ff6a5a','#ff9a3a
 function rcOf(it){return it.gacha?RCOL[it.rar]:it.s==='skill'?'#e8c170':it.s==='bg'?'#9ab0c8':RARE[it.t]||'#bdbdbd'}
 function badgeOf(it){return `<span class="rare">${it.gacha?it.rar:it.s==='skill'?'技':it.s==='bg'?'背景':'RARE '+it.t}</span>${S.eq[it.s]===it.id||(it.s==='skill'&&S.owned.includes(it.id))?'<span class="eqb">E</span>':''}`}
 function iconSVG(it){
-  if(it.img)return `<img class="icimg" src="${it.img}" alt="">`;
+  if(it.img)return `<img class="icimg${it.s==='bg'?' bgic':''}" src="${it.img}" alt="">`;
   if(it.s==='skill'){const c=it.rar==='SSR'?'#7fe8ff':it.rar==='SR'?'#ffb08a':'#ffd27a';
     const g={thrust:'<path d="M6,26 L40,22 L40,26 L6,30Z" fill="#fff"/><path d="M10,20 L22,22 M10,34 L22,30" stroke="'+c+'" stroke-width="2"/>',jump:'<path d="M10,40 Q14,8 34,8 L30,40" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/><path d="M8,40 L40,40" stroke="#fff" stroke-width="2"/>',spin:'<circle cx="24" cy="24" r="14" fill="none" stroke="'+c+'" stroke-width="4" stroke-dasharray="60 30"/><path d="M36,12 L40,22 L30,20Z" fill="'+c+'"/>',kickx:'<path d="M8,30 L30,26 L30,34 L8,36Z M30,24 L40,22 L42,36 L30,36Z" fill="'+c+'"/><path d="M38,12 l4,-6 M42,18 l6,-2 M34,10 l0,-6" stroke="#ffe14a" stroke-width="2.5"/>',ougi:'<path d="M24,4 Q44,20 30,44 Q38,22 24,4Z" fill="'+c+'"/><circle cx="20" cy="26" r="12" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="40 20"/>'}[it.move];
     return `<svg viewBox="0 0 48 48" aria-hidden="true">${g}</svg>`}
@@ -1000,11 +1013,14 @@ function renderHero(force){
   const run=!!S.run,eq2=Object.assign({},S.eq);if(sel&&byId[sel].s!=='skill')eq2[byId[sel].s]=sel;
   const key=JSON.stringify([S.eq,run,eq2,S.boss.i,S.boss.cyc]);
   if(!force&&key===heroKey)return;heroKey=key;
-  const h=heroSVG(gearOnly({weapon:S.eq.weapon,aura:S.eq.aura}),'a',run),M=MONS[S.boss.i];
+  const auI=AURA_IMG[S.eq.aura],h=heroSVG(gearOnly({weapon:S.eq.weapon,aura:auI?undefined:S.eq.aura}),'a',run),M=MONS[S.boss.i];
   const wc=WIMG[S.eq.weapon],HI=HERO_IMG;
   const wpn=wc?`<g id="wpnA"><g transform="translate(${HI.hand[0]},${HI.hand[1]}) rotate(${-40-wc.a}) scale(${(M.big?236:226)/wc.L}) translate(${-wc.g[0]*wc.W},${-wc.g[1]*wc.H})"><image href="${byId[S.eq.weapon].img}" width="${wc.W}" height="${wc.H}"/></g></g>`:'<g id="wpnA"></g>';
   const bob=RM||run?'':'<animateTransform attributeName="transform" type="translate" values="0 0;0 2;0 0" dur="3.2s" repeatCount="indefinite"/>';
-  const heroPhoto=`<g>${bob}<image href="${HI.src}" x="${HI.x}" y="${HI.y}" width="${HI.w}" height="${HI.h}"/>${wpn}</g>`;
+  const ci=CAPE_IMG[S.eq.cape],capeImg=ci?`<g class="capeI">${RM?'':'<animateTransform attributeName="transform" type="rotate" values="0 145 140;1.2 145 140;0 145 140;-1.2 145 140;0 145 140" dur="4s" repeatCount="indefinite"/>'}<image href="${byId[S.eq.cape].img}" x="${145-ci.w/2}" y="${ci.y}" width="${ci.w}" height="${ci.w*ci.H/ci.W}"/></g>`:'';
+  const auH=430,auraImg=auI?`<g opacity=".95">${RM?'':'<animate attributeName="opacity" values=".75;1;.75" dur="1.8s" repeatCount="indefinite"/>'}<image href="${byId[S.eq.aura].img}" x="${145-auH*auI[0]/auI[1]/2}" y="${450-auH}" width="${auH*auI[0]/auI[1]}" height="${auH}"/></g>`:'';
+  const auraFront=auI?`<image href="${byId[S.eq.aura].img}" x="${145-auH*auI[0]/auI[1]/2}" y="${450-auH}" width="${auH*auI[0]/auI[1]}" height="${auH}" opacity=".35" style="mix-blend-mode:screen" pointer-events="none"/>`:'';
+  const heroPhoto=`<g>${bob}${auraImg}${capeImg}<image href="${HI.src}" x="${HI.x}" y="${HI.y}" width="${HI.w}" height="${HI.h}"/>${wpn}${auraFront}</g>`;
   const mw=M.big?500:455,mh=mw*M.ih/M.iw,mx=M.big?150:162,my=448-mh;
   const breathe=RM?'':'<animateTransform attributeName="transform" type="translate" values="0 0;0 2.5;0 0" dur="2.6s" repeatCount="indefinite"/>';
   const monPhoto=`<g id="monMove"><ellipse cx="${mx+mw*.52}" cy="441" rx="${mw*.46}" ry="10" fill="#000" opacity=".55"/><g>${breathe}<image href="${M.img}" x="${mx}" y="${my}" width="${mw}" height="${mh}"/><image id="monFlash" href="${M.img}" x="${mx}" y="${my}" width="${mw}" height="${mh}" filter="url(#flashF)" opacity="0"/></g></g>`;
@@ -1014,9 +1030,11 @@ function renderHero(force){
   $('bg1').innerHTML=bgSVG(byId[S.eq.bg],'x');$('bg2').innerHTML=bgSVG(byId[eq2.bg||S.eq.bg],'y');
   $('trying').hidden=!(sel&&byId[sel].s!=='skill'&&S.eq[byId[sel].s]!==sel);
   atk.els=null;
+  $('gearbar').innerHTML=['weapon','armor','helm','limbs','cape','aura'].map(sl=>{const it=byId[S.eq[sl]];const nm=SLOTS.find(x=>x[0]===sl)[1];
+    return it?`<span class="gs" style="--rc:${rcOf(it)}" title="${it.n}">${it.img?`<img src="${it.img}" alt="">`:iconSVG(it)}</span>`:`<span class="gs empty">${nm}</span>`}).join('');
   wPrevUpd();
 }
-function wPrevUpd(){const id=sel&&byId[sel].s==='weapon'?sel:tab==='weapon'?S.eq.weapon:null,im=$('wPrev'),on=!!(id&&byId[id].img);im.hidden=!on;if(on&&im.getAttribute('src')!==byId[id].img)im.src=byId[id].img;$('hero2').setAttribute('viewBox',on?'-20 0 520 460':'-50 0 400 460')}
+function wPrevUpd(){const ok=i=>i&&byId[i]&&byId[i].img&&!['bg','skill'].includes(byId[i].s),id=ok(sel)?sel:ok(S.eq[tab])?S.eq[tab]:null,im=$('wPrev'),on=!!(id&&byId[id].img);im.hidden=!on;if(on&&im.getAttribute('src')!==byId[id].img)im.src=byId[id].img;$('hero2').setAttribute('viewBox',on?'-20 0 520 460':'-50 0 400 460')}
 function setGold(v){shownGold=v;$('gold').textContent=v.toLocaleString()}
 function renderTimer(){
   const e=elapsed(),capped=S.run&&e>capSec();
@@ -1341,8 +1359,13 @@ function atkEls(){if(atk.els)return atk.els;const q=id=>document.getElementById(
 function stagePop(txt,cls,x,y){const st=$('stage1'),d=document.createElement('div');d.className='apop '+(cls||'');d.textContent=txt;d.style.left=x+'%';d.style.top=y+'%';st.appendChild(d);
   d.animate([{transform:'translate(-50%,-50%) scale(2.2) rotate(-8deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.18},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.7},{transform:'translate(-50%,-90%) scale(.9) rotate(-4deg)',opacity:0}],{duration:cls==='crit'?1500:1100,easing:'ease-out'}).onfinish=()=>d.remove()}
 function shake(n){$('stage1').animate([{transform:'translate(0,0)'},{transform:`translate(${-n}px,${n/2}px)`},{transform:`translate(${n}px,${-n/2}px)`},{transform:`translate(${-n/2}px,0)`},{transform:'translate(0,0)'}],{duration:320})}
+function hitImg(k,i){const n=HIT_IMG[k];if(!n||RM)return;const st=$('stage1'),im=document.createElement('img');im.src='img/'+n+'.webp';im.alt='';im.className='fximg '+n;
+  const cfg={fx_jump:{l:70,t:52,h:'62%',r:k==='jump'?0:-28},fx_thrust:{l:62,t:60,w:'62%',r:-4},fx_spin:{l:64,t:66,w:'70%',r:0},fx_crit:{l:72,t:56,w:'58%',r:0},fx_ougi:{l:66,t:50,w:'72%',r:[-30,10,-60][i%3]}}[n];
+  im.style.left=cfg.l+'%';im.style.top=cfg.t+'%';if(cfg.w)im.style.width=cfg.w;else im.style.height=cfg.h;st.appendChild(im);
+  const r=cfg.r,s0=n==='fx_crit'?.3:.7;
+  im.animate([{transform:`translate(-50%,-50%) rotate(${r}deg) scale(${s0})`,opacity:0},{transform:`translate(-50%,-50%) rotate(${r}deg) scale(1)`,opacity:1,offset:.25},{transform:`translate(-50%,-50%) rotate(${r+(n==='fx_spin'?0:6)}deg) scale(${n==='fx_crit'?1.25:1.08})`,opacity:0}],{duration:n==='fx_crit'?700:420,easing:'ease-out'}).onfinish=()=>im.remove()}
 function onHit(k){
-  const sw=S.sndSw;
+  const sw=S.sndSw;hitImg(k,atk.fired?atk.fired.length:0);
   if(k==='kick'){
     if(sw){tone(220,0,.12,'sine',.25,880);tone(90,.02,.25,'sine',.35,40);noise(0,.12,.25,3000,600);setTimeout(()=>{tone(1047,0,.12,'square',.07);tone(1568,.08,.3,'square',.07)},120)}
     const {dpm}=dmgInfo(),bonus=Math.max(1,Math.round(dpm*.3));
