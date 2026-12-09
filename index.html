@@ -306,6 +306,19 @@ nav button[aria-current=page]::before{content:"";position:absolute;top:-5px;left
 .gbtn{border-radius:3px}
 .list li{border-top-color:#2a2318}
 @media(prefers-reduced-motion:reduce){.item,.btn,.goRing{transition:none}}
+
+.icimg{display:block;object-fit:contain}
+.item .icimg{width:100%;aspect-ratio:1;border:2px solid var(--rc);border-radius:2px;background:radial-gradient(circle at 50% 40%,#2a2620,#0c0d10 75%);padding:3px}
+.lineup .icimg{width:100%;aspect-ratio:1;border-radius:4px;background:radial-gradient(circle at 50% 40%,#2a2433,#0e0f14);border:2px solid var(--rc);padding:3px}
+.fxIcon .icimg{width:170px;height:170px;border-radius:12px;background:radial-gradient(circle,#3a2a10,#0e0f14 70%);box-shadow:0 0 40px var(--ray,#f2b544);padding:8px}
+.gcard .ic .icimg{width:130px;height:130px;border-radius:10px;background:radial-gradient(circle,#2a2433,#0e0f14 70%);padding:4px}
+.g10 .gcard .ic .icimg{width:100%;height:auto;aspect-ratio:1}
+.mimg{display:block;width:100%;object-fit:contain}
+.target .mimg{width:130px;height:100px;border-radius:3px;border:1px solid var(--frame);background:radial-gradient(circle at 50% 60%,#3a1a1a,#0e0f14)}
+.target{grid-template-columns:130px minmax(0,1fr)}
+.dex .mimg{height:56px}
+.dex .lock .mimg{filter:brightness(0)}
+.wprev{position:absolute;right:3%;top:5%;height:90%;width:46%;object-fit:contain;z-index:1;filter:drop-shadow(0 6px 14px #000)}
 </style>
 </head>
 <body>
@@ -387,7 +400,7 @@ nav button[aria-current=page]::before{content:"";position:absolute;top:-5px;left
       <div class="stage" id="shopStage">
         <svg class="bg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="bg2"></svg>
         <div class="trying" id="trying" hidden>試着中</div>
-        <svg id="hero2" viewBox="-50 0 400 460" preserveAspectRatio="xMidYMax meet" role="img" aria-label="試着中のキャラクター"></svg>
+        <img id="wPrev" class="wprev" alt="" hidden><svg id="hero2" viewBox="-50 0 400 460" preserveAspectRatio="xMidYMax meet" role="img" aria-label="試着中のキャラクター"></svg>
       </div>
       <div class="detail" id="detail" hidden></div>
       <div class="tabs" id="tabs"></div>
@@ -514,12 +527,19 @@ const GACHA={one:500,ten:4500,pity:60,rates:[['SSR',3],['SR',12],['R',35],['N',5
 const RCOL={SSR:'#ffd24a',SR:'#c77dff',R:'#5aa8ff',N:'#c9ced6'};
 const MONS=[
  {n:'大猪ガルボア',hp:300,atk:10,rw:150,type:'boar',c:['#9a6a44','#3a2214'],belly:'#c8a070',eye:'#ff4a2a',horn:'#f4ead2'},
- {n:'毒怪鳥ゲルドラ',hp:1000,atk:30,rw:400,type:'bird',c:['#9a64c0','#2a1440'],belly:'#e2bff0',eye:'#c6ff4a',horn:'#ffcf5a',crest:'#e2553f',wing:'#6a3a8e'},
+ {n:'毒沼竜ゲルドラ',hp:1000,atk:30,rw:400,type:'bird',c:['#9a64c0','#2a1440'],belly:'#e2bff0',eye:'#c6ff4a',horn:'#ffcf5a',crest:'#e2553f',wing:'#6a3a8e'},
  {n:'火竜ヴァルガ',hp:3000,atk:70,rw:900,type:'wyvern',c:['#e04a32','#4a0a06'],belly:'#e8b07a',eye:'#ffd27a',horn:'#2a1a14',wing:'#c8301e',glow:'#ff8a2a'},
  {n:'迅竜ノクティス',hp:7000,atk:130,rw:1800,type:'wyvern',c:['#4a4866','#08080e'],belly:'#5e5b78',eye:'#ff3b4a',horn:'#d8333f',wing:'#1a1a26',blade:1},
  {n:'雷狼竜ガルヴァ',hp:14000,atk:200,rw:3500,type:'wolf',c:['#3b7de6','#0d2250'],belly:'#eef2f6',eye:'#aef0ff',horn:'#f2c84a',glow:'#aef0ff'},
  {n:'黒龍アビス',hp:28000,atk:300,rw:7000,type:'wyvern',c:['#3a2e48','#040306'],belly:'#4a3a5a',eye:'#d48aff',horn:'#e3b44c',wing:'#1a1020',glow:'#bb6bff',big:1}];
 const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+// generated art: weapons (grip/tip as fractions of the cut image) and monsters
+const WIMG={w1:{W:405,H:604,g:[.14,.86],tp:[.93,.03]},w2:{W:608,H:402,g:[.86,.14],tp:[.02,.97]},w3:{W:624,H:412,g:[.88,.12],tp:[.03,.95]},
+ w4:{W:305,H:614,g:[.12,.9],tp:[.95,.02]},w5:{W:295,H:619,g:[.8,.88],tp:[.15,.02]},w6:{W:408,H:626,g:[.84,.88],tp:[.08,.02]},
+ gw8:{W:301,H:640,g:[.68,.12],tp:[.1,.97]},gw7:{W:457,H:620,g:[.14,.88],tp:[.88,.05]},gw9:{W:585,H:422,g:[.12,.86],tp:[.97,.05]}};
+for(const k in WIMG){const c=WIMG[k],dx=(c.tp[0]-c.g[0])*c.W,dy=(c.tp[1]-c.g[1])*c.H;c.a=Math.atan2(dy,dx)*180/Math.PI;c.L=Math.hypot(dx,dy);byId[k].img='img/'+k+'.webp'}
+[[829,548],[853,566],[900,573],[863,490],[776,519],[833,547]].forEach(([W,H],i)=>{MONS[i].img='img/m'+i+'.webp';MONS[i].iw=W;MONS[i].ih=H});
+const HERO_IMG={src:'img/hero.webp',x:42,y:62,w:206,h:380,hand:[166,214]};
 const RANKS=[[1,'見習いハンター'],[4,'下位ハンター'],[8,'上位ハンター'],[12,'G級ハンター'],[17,'歴戦の狩人'],[23,'英雄'],[30,'伝説の狩人']];
 const FRESH=()=>({gold:0,owned:['b0'],eq:{bg:'b0'},run:null,runPaid:0,ses:[],goal:120,longH:3,t:0,lv:null,boss:{i:0,dmg:0,cyc:0},kills:{},mis:null,dmgLog:{},snd:true,sndSw:true,pity:0,pulls:0,dv:2});
 
@@ -950,7 +970,7 @@ function monsterSVG(m,u,run){
   if(run)flash=`<g id="monFlash" fill="#fff" opacity="0">${sil}</g>`;
   return {defs,body:`<g>${hit}<g>${breathe}${s}${flash}</g></g>`};
 }
-function monsterMini(m,u,vb){const r=monsterSVG(m,u,false);return `<svg viewBox="${vb||'-20 -30 280 260'}" aria-hidden="true"><defs>${r.defs}${shdDef(u)}</defs>${shade3d(r.body,u)}</svg>`}
+function monsterMini(m,u,vb){if(m.img)return `<img class="mimg" src="${m.img}" alt="">`;const r=monsterSVG(m,u,false);return `<svg viewBox="${vb||'-20 -30 280 260'}" aria-hidden="true"><defs>${r.defs}${shdDef(u)}</defs>${shade3d(r.body,u)}</svg>`}
 
 
 // ===== icons =====
@@ -958,6 +978,7 @@ const RARE=['#bdbdbd','#d8d8d8','#8fd16a','#5ac8e6','#4a8dff','#ff6a5a','#ff9a3a
 function rcOf(it){return it.gacha?RCOL[it.rar]:it.s==='skill'?'#e8c170':it.s==='bg'?'#9ab0c8':RARE[it.t]||'#bdbdbd'}
 function badgeOf(it){return `<span class="rare">${it.gacha?it.rar:it.s==='skill'?'技':it.s==='bg'?'背景':'RARE '+it.t}</span>${S.eq[it.s]===it.id||(it.s==='skill'&&S.owned.includes(it.id))?'<span class="eqb">E</span>':''}`}
 function iconSVG(it){
+  if(it.img)return `<img class="icimg" src="${it.img}" alt="">`;
   if(it.s==='skill'){const c=it.rar==='SSR'?'#7fe8ff':it.rar==='SR'?'#ffb08a':'#ffd27a';
     const g={thrust:'<path d="M6,26 L40,22 L40,26 L6,30Z" fill="#fff"/><path d="M10,20 L22,22 M10,34 L22,30" stroke="'+c+'" stroke-width="2"/>',jump:'<path d="M10,40 Q14,8 34,8 L30,40" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/><path d="M8,40 L40,40" stroke="#fff" stroke-width="2"/>',spin:'<circle cx="24" cy="24" r="14" fill="none" stroke="'+c+'" stroke-width="4" stroke-dasharray="60 30"/><path d="M36,12 L40,22 L30,20Z" fill="'+c+'"/>',kickx:'<path d="M8,30 L30,26 L30,34 L8,36Z M30,24 L40,22 L42,36 L30,36Z" fill="'+c+'"/><path d="M38,12 l4,-6 M42,18 l6,-2 M34,10 l0,-6" stroke="#ffe14a" stroke-width="2.5"/>',ougi:'<path d="M24,4 Q44,20 30,44 Q38,22 24,4Z" fill="'+c+'"/><circle cx="20" cy="26" r="12" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="40 20"/>'}[it.move];
     return `<svg viewBox="0 0 48 48" aria-hidden="true">${g}</svg>`}
@@ -979,15 +1000,23 @@ function renderHero(force){
   const run=!!S.run,eq2=Object.assign({},S.eq);if(sel&&byId[sel].s!=='skill')eq2[byId[sel].s]=sel;
   const key=JSON.stringify([S.eq,run,eq2,S.boss.i,S.boss.cyc]);
   if(!force&&key===heroKey)return;heroKey=key;
-  const h=heroSVG(gearOnly(S.eq),'a',run),mo=monsterSVG(mon(),'m',run),sc=MONS[S.boss.i].big?1.42:1.3;
-  h.body=shade3d(h.body,'a');h.back=shade3d(h.back,'a');mo.body=shade3d(mo.body,'a');h.defs+=shdDef('a');
-  $('hero1').innerHTML=`<defs>${h.defs}${mo.defs}</defs><g transform="translate(-40,0)">${h.back}</g><g id="monMove"><g transform="translate(${sc>1.3?176:190},${440-222*sc}) scale(${sc})"><ellipse cx="125" cy="219" rx="118" ry="10" fill="#000" opacity=".5"/>${mo.body}</g></g><g id="heroMove" transform="translate(-40,0)">${h.body}</g><g transform="translate(-40,0)">${h.fx}${h.front}</g>`;
+  const h=heroSVG(gearOnly({weapon:S.eq.weapon,aura:S.eq.aura}),'a',run),M=MONS[S.boss.i];
+  const wc=WIMG[S.eq.weapon],HI=HERO_IMG;
+  const wpn=wc?`<g id="wpnA"><g transform="translate(${HI.hand[0]},${HI.hand[1]}) rotate(${-40-wc.a}) scale(${(M.big?236:226)/wc.L}) translate(${-wc.g[0]*wc.W},${-wc.g[1]*wc.H})"><image href="${byId[S.eq.weapon].img}" width="${wc.W}" height="${wc.H}"/></g></g>`:'<g id="wpnA"></g>';
+  const bob=RM||run?'':'<animateTransform attributeName="transform" type="translate" values="0 0;0 2;0 0" dur="3.2s" repeatCount="indefinite"/>';
+  const heroPhoto=`<g>${bob}<image href="${HI.src}" x="${HI.x}" y="${HI.y}" width="${HI.w}" height="${HI.h}"/>${wpn}</g>`;
+  const mw=M.big?500:455,mh=mw*M.ih/M.iw,mx=M.big?150:162,my=448-mh;
+  const breathe=RM?'':'<animateTransform attributeName="transform" type="translate" values="0 0;0 2.5;0 0" dur="2.6s" repeatCount="indefinite"/>';
+  const monPhoto=`<g id="monMove"><ellipse cx="${mx+mw*.52}" cy="441" rx="${mw*.46}" ry="10" fill="#000" opacity=".55"/><g>${breathe}<image href="${M.img}" x="${mx}" y="${my}" width="${mw}" height="${mh}"/><image id="monFlash" href="${M.img}" x="${mx}" y="${my}" width="${mw}" height="${mh}" filter="url(#flashF)" opacity="0"/></g></g>`;
+  $('hero1').innerHTML=`<defs>${h.defs}<filter id="flashF"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .86  0 0 0 1 0"/></filter></defs><g transform="translate(-40,0)">${h.back}</g>${monPhoto}<g id="heroMove" transform="translate(-40,0)">${heroPhoto}</g><g transform="translate(-40,0)">${h.fx}${h.front}</g>`;
   const h2=heroSVG(gearOnly(eq2),'b',false);h2.body=shade3d(h2.body,'b');h2.back=shade3d(h2.back,'b');h2.defs+=shdDef('b');
   $('hero2').innerHTML=`<defs>${h2.defs}</defs>${h2.back}${h2.body}${h2.front}`;
   $('bg1').innerHTML=bgSVG(byId[S.eq.bg],'x');$('bg2').innerHTML=bgSVG(byId[eq2.bg||S.eq.bg],'y');
   $('trying').hidden=!(sel&&byId[sel].s!=='skill'&&S.eq[byId[sel].s]!==sel);
   atk.els=null;
+  wPrevUpd();
 }
+function wPrevUpd(){const id=sel&&byId[sel].s==='weapon'?sel:tab==='weapon'?S.eq.weapon:null,im=$('wPrev'),on=!!(id&&byId[id].img);im.hidden=!on;if(on&&im.getAttribute('src')!==byId[id].img)im.src=byId[id].img;$('hero2').setAttribute('viewBox',on?'-20 0 520 460':'-50 0 400 460')}
 function setGold(v){shownGold=v;$('gold').textContent=v.toLocaleString()}
 function renderTimer(){
   const e=elapsed(),capped=S.run&&e>capSec();
@@ -1133,8 +1162,8 @@ function renderGacha(){
   if(!$('gBanner').innerHTML){let r='';for(let i=0;i<24;i++){const a=i*15*Math.PI/180;r+=`<path d="M250,90 L${250+Math.cos(a)*400},${90+Math.sin(a)*400} L${250+Math.cos(a+.13)*400},${90+Math.sin(a+.13)*400}Z" fill="#ffd24a" opacity="${i%2?.08:.16}"/>`}
     const sw=byId.gw7,p7=SETS[7];
     $('gBanner').innerHTML=`<defs><radialGradient id="bnr" cx=".7" cy=".45" r=".7"><stop offset="0" stop-color="#5a3a10"/><stop offset=".6" stop-color="#1a1020"/><stop offset="1" stop-color="#08060c"/></radialGradient><linearGradient id="bsw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${p7.d}"/></linearGradient></defs><rect width="360" height="200" fill="url(#bnr)"/>${r}<circle cx="250" cy="90" r="70" fill="#7fe8ff" opacity=".12"/>
-    <g transform="translate(250,188) rotate(28) scale(.82)">${weaponArt(p7,'bnw')}</g>
-    <g transform="translate(112,10) scale(.52)">${chestSVG('#ffd24a').replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`;}
+    <image href="img/gw7.webp" x="200" y="-14" width="170" height="231"/>
+    <g transform="translate(70,40) scale(.6)">${chestSVG('#ffd24a').replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`;}
   $('gDot').hidden=S.gold<GACHA.one;
 }
 function pull1(forceSR){
@@ -1254,7 +1283,7 @@ $('ses').onclick=e=>{
   const s=S.ses[+b.dataset.i];S.gold=Math.max(0,S.gold-Math.floor(s[1]/RATE));S.ses.splice(+b.dataset.i,1);save();shownGold=null;renderAll();
 };
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;play('tap');try{localStorage.setItem('shugyoView',view)}catch(x){}renderView();if(view==='vQuest')renderQuest()};
-$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;play('tap');renderShop()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;play('tap');renderShop();wPrevUpd()};
 $('items').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=sel===b.dataset.id?null:b.dataset.id;play('tap');renderHero();renderShop()};
 $('detail').onclick=e=>{
   const a=e.target.closest('[data-act]');if(!a)return;const it=byId[sel];
@@ -1308,7 +1337,7 @@ const MOVES={
 const atk={cur:null,t0:0,fired:[],els:null,raf:0,saveT:0};
 function moveWeights(){const o=id=>S.owned.includes(id),w={};if(o('k1'))w.thrust=15;if(o('k2'))w.jump=12;if(o('k3'))w.spin=10;if(o('gk2'))w.ougi=8;w.kick=o('gk1')?10:5;w.slash=100-Object.values(w).reduce((a,b)=>a+b,0);return w}
 function pickMove(){const w=moveWeights();let r=Math.random()*100;for(const k in w){r-=w[k];if(r<0)return k}return 'slash'}
-function atkEls(){if(atk.els)return atk.els;const q=id=>document.getElementById(id);atk.els={hero:q('heroMove'),arm:q('armA'),mon:q('monMove'),flash:q('monFlash'),slash:q('slashFx'),thrust:q('thrustFx'),spin:q('spinFx'),spark:q('sparkFx'),crit:q('critFx'),dust:q('dustFx'),kick:q('kickLeg')};return atk.els}
+function atkEls(){if(atk.els)return atk.els;const q=id=>document.getElementById(id);atk.els={hero:q('heroMove'),arm:q('armA'),wpn:q('wpnA'),mon:q('monMove'),flash:q('monFlash'),slash:q('slashFx'),thrust:q('thrustFx'),spin:q('spinFx'),spark:q('sparkFx'),crit:q('critFx'),dust:q('dustFx'),kick:q('kickLeg')};return atk.els}
 function stagePop(txt,cls,x,y){const st=$('stage1'),d=document.createElement('div');d.className='apop '+(cls||'');d.textContent=txt;d.style.left=x+'%';d.style.top=y+'%';st.appendChild(d);
   d.animate([{transform:'translate(-50%,-50%) scale(2.2) rotate(-8deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.18},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.7},{transform:'translate(-50%,-90%) scale(.9) rotate(-4deg)',opacity:0}],{duration:cls==='crit'?1500:1100,easing:'ease-out'}).onfinish=()=>d.remove()}
 function shake(n){$('stage1').animate([{transform:'translate(0,0)'},{transform:`translate(${-n}px,${n/2}px)`},{transform:`translate(${n}px,${-n/2}px)`},{transform:`translate(${-n/2}px,0)`},{transform:'translate(0,0)'}],{duration:320})}
@@ -1331,14 +1360,15 @@ function onHit(k){
 function atkFrame(now){
   atk.raf=0;
   if(!S.run||view!=='vHome'||document.hidden||RM)return;
-  const E=atkEls();if(!E.hero||!E.arm){return}
+  const E=atkEls();if(!E.hero){return}
   if(!atk.cur||now-atk.t0>=MOVES[atk.cur].dur){atk.cur=pickMove();atk.t0=now;atk.fired=[];
     if(atk.cur==='miss'){setTimeout(()=>{stagePop('ミス…','miss',66,40);if(S.sndSw){tone(900,0,.5,'sine',.06,180);tone(330,.55,.08,'square',.05);tone(262,.65,.12,'square',.05)}setTimeout(()=>stagePop('ドテッ','miss',40,72),350)},700)}}
   const M=MOVES[atk.cur],p=(now-atk.t0)/M.dur,s=M.f(p);
   M.hits.forEach((h,i)=>{if(p>=h&&!atk.fired.includes(i)){onHit(atk.cur);atk.fired.push(i)}});
   const rc=s.rc||[150,440];
-  E.hero.setAttribute('transform',`translate(${-40+(s.bx||0)},${s.by||0}) rotate(${s.rot||0} ${rc[0]} ${rc[1]})`);
-  E.arm.setAttribute('transform',`rotate(${s.arm||0} 100 130)`);
+  E.hero.setAttribute('transform',`translate(${-40+(s.bx||0)},${s.by||0}) rotate(${(s.rot||0)+(E.arm?0:(s.arm||0)*.05)} ${rc[0]} ${rc[1]})`);
+  if(E.arm)E.arm.setAttribute('transform',`rotate(${s.arm||0} 100 130)`);
+  if(E.wpn)E.wpn.setAttribute('transform',`rotate(${(s.arm||0)*.42} ${HERO_IMG.hand[0]} ${HERO_IMG.hand[1]})`);
   let hitAmt=0;M.hits.forEach(h=>{hitAmt=Math.max(hitAmt,pulse(p,h+.02,.06))});
   const recoil=hitAmt*(M.crit?0:10);
   if(E.mon)E.mon.setAttribute('transform',`translate(${(s.mx||0)+recoil},${(s.my||0)-hitAmt*3}) rotate(${s.mr||0} 360 440)`);
