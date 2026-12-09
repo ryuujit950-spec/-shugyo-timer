@@ -103,7 +103,7 @@ main{position:relative;overflow:hidden}
 .g10 .gcard .nm{font:700 11px/1.2 "Zen Kaku Gothic New";min-height:2.4em}
 .g10 .gcard .new{font-size:10px;top:-8px;right:-4px;padding:1px 4px}
 .gTitle{font:400 clamp(26px,8vw,40px)/1 "Dela Gothic One";color:#fff;text-shadow:0 0 20px var(--rc,#ffd24a)}
-.trainLbl{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;font:400 15px "Dela Gothic One";color:#fff;background:#e2553fcc;padding:4px 14px;border-radius:999px;white-space:nowrap}
+.trainLbl{position:absolute;left:10px;bottom:10px;z-index:2;font:400 15px "Dela Gothic One";color:#fff;background:#e2553fcc;padding:4px 14px;border-radius:999px;white-space:nowrap}
 .trying{position:absolute;right:12px;top:12px;z-index:2;background:#000a;border:1px dashed var(--gold);color:var(--gold);border-radius:8px;padding:3px 10px;font-size:13px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;flex:none}
 .timer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -320,10 +320,10 @@ nav button[aria-current=page]::before{content:"";position:absolute;top:-5px;left
 .dex .mimg{height:56px}
 .dex .lock .mimg{filter:brightness(0)}
 .fximg{position:absolute;z-index:3;pointer-events:none;mix-blend-mode:screen;transform:translate(-50%,-50%);max-width:none}
-.gearbar{display:flex;gap:4px;justify-content:flex-end}
-.gearbar .gs{width:34px;height:34px;border:2px solid var(--rc,#ffffff30);border-radius:3px;background:radial-gradient(circle at 50% 40%,#2a2620ee,#0c0d10ee 75%);display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 0 #000}
+.gearbar{position:absolute;right:8px;bottom:8px;z-index:2;display:flex;gap:3px}
+.gearbar .gs{width:24px;height:24px;border:2px solid var(--rc,#ffffff30);border-radius:3px;background:radial-gradient(circle at 50% 40%,#2a2620ee,#0c0d10ee 75%);display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 0 #000}
 .gearbar .gs img,.gearbar .gs svg{width:100%;height:100%;object-fit:contain;padding:2px}
-.gearbar .gs.empty{font:700 10px "Shippori Mincho B1",serif;color:#ffffff55;border-style:dashed}
+.gearbar .gs.empty{font:700 8px "Shippori Mincho B1",serif;color:#ffffff55;border-style:dashed}
 .wprev{position:absolute;right:3%;top:5%;height:90%;width:46%;object-fit:contain;z-index:1;filter:drop-shadow(0 6px 14px #000)}
 </style>
 </head>
@@ -352,9 +352,10 @@ nav button[aria-current=page]::before{content:"";position:absolute;top:-5px;left
             <div class="hp"><i id="bHp"></i></div>
             <div class="bnote" id="bNote" hidden></div>
           </div>
-          <div class="gearbar" id="gearbar" aria-label="装備中"></div>
+
         </div>
         <div class="trainLbl" id="trainLbl" hidden>狩猟中</div>
+        <div class="gearbar" id="gearbar" aria-label="装備中"></div>
       </div>
       <div class="panel">
         <div class="timer">
@@ -1029,11 +1030,18 @@ function renderHero(force){
   $('hero2').innerHTML=`<defs>${h2.defs}</defs>${h2.back}${h2.body}${h2.front}`;
   $('bg1').innerHTML=bgSVG(byId[S.eq.bg],'x');$('bg2').innerHTML=bgSVG(byId[eq2.bg||S.eq.bg],'y');
   $('trying').hidden=!(sel&&byId[sel].s!=='skill'&&S.eq[byId[sel].s]!==sel);
+  fitStage();
   atk.els=null;
   $('gearbar').innerHTML=['weapon','armor','helm','limbs','cape','aura'].map(sl=>{const it=byId[S.eq[sl]];const nm=SLOTS.find(x=>x[0]===sl)[1];
     return it?`<span class="gs" style="--rc:${rcOf(it)}" title="${it.n}">${it.img?`<img src="${it.img}" alt="">`:iconSVG(it)}</span>`:`<span class="gs empty">${nm}</span>`}).join('');
   wPrevUpd();
 }
+function fitStage(){const st=$('stage1'),hud=st&&st.querySelector('.hud'),h1=$('hero1');if(!hud||!st.offsetHeight)return;
+  const top=Math.max(0,Math.round(hud.offsetTop+hud.offsetHeight-24)),room=st.offsetHeight-top;
+  h1.style.top=top+'px';h1.style.height=room+'px';h1.style.bottom='auto';
+  // hit-fx/pops follow the fight area
+  st.style.setProperty('--ft',top+'px');st.style.setProperty('--fh',room+'px')}
+addEventListener('resize',()=>fitStage());
 function wPrevUpd(){const ok=i=>i&&byId[i]&&byId[i].img&&!['bg','skill'].includes(byId[i].s),id=ok(sel)?sel:ok(S.eq[tab])?S.eq[tab]:null,im=$('wPrev'),on=!!(id&&byId[id].img);im.hidden=!on;if(on&&im.getAttribute('src')!==byId[id].img)im.src=byId[id].img;$('hero2').setAttribute('viewBox',on?'-20 0 520 460':'-50 0 400 460')}
 function setGold(v){shownGold=v;$('gold').textContent=v.toLocaleString()}
 function renderTimer(){
@@ -1356,12 +1364,12 @@ const atk={cur:null,t0:0,fired:[],els:null,raf:0,saveT:0};
 function moveWeights(){const o=id=>S.owned.includes(id),w={};if(o('k1'))w.thrust=15;if(o('k2'))w.jump=12;if(o('k3'))w.spin=10;if(o('gk2'))w.ougi=8;w.kick=o('gk1')?10:5;w.slash=100-Object.values(w).reduce((a,b)=>a+b,0);return w}
 function pickMove(){const w=moveWeights();let r=Math.random()*100;for(const k in w){r-=w[k];if(r<0)return k}return 'slash'}
 function atkEls(){if(atk.els)return atk.els;const q=id=>document.getElementById(id);atk.els={hero:q('heroMove'),arm:q('armA'),wpn:q('wpnA'),mon:q('monMove'),flash:q('monFlash'),slash:q('slashFx'),thrust:q('thrustFx'),spin:q('spinFx'),spark:q('sparkFx'),crit:q('critFx'),dust:q('dustFx'),kick:q('kickLeg')};return atk.els}
-function stagePop(txt,cls,x,y){const st=$('stage1'),d=document.createElement('div');d.className='apop '+(cls||'');d.textContent=txt;d.style.left=x+'%';d.style.top=y+'%';st.appendChild(d);
+function stagePop(txt,cls,x,y){const st=$('stage1'),d=document.createElement('div');d.className='apop '+(cls||'');d.textContent=txt;d.style.left=x+'%';d.style.top=`calc(var(--ft,0px) + var(--fh,100%) * ${y/100})`;st.appendChild(d);
   d.animate([{transform:'translate(-50%,-50%) scale(2.2) rotate(-8deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.18},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.7},{transform:'translate(-50%,-90%) scale(.9) rotate(-4deg)',opacity:0}],{duration:cls==='crit'?1500:1100,easing:'ease-out'}).onfinish=()=>d.remove()}
 function shake(n){$('stage1').animate([{transform:'translate(0,0)'},{transform:`translate(${-n}px,${n/2}px)`},{transform:`translate(${n}px,${-n/2}px)`},{transform:`translate(${-n/2}px,0)`},{transform:'translate(0,0)'}],{duration:320})}
 function hitImg(k,i){const n=HIT_IMG[k];if(!n||RM)return;const st=$('stage1'),im=document.createElement('img');im.src='img/'+n+'.webp';im.alt='';im.className='fximg '+n;
-  const cfg={fx_jump:{l:70,t:52,h:'62%',r:k==='jump'?0:-28},fx_thrust:{l:62,t:60,w:'62%',r:-4},fx_spin:{l:64,t:66,w:'70%',r:0},fx_crit:{l:72,t:56,w:'58%',r:0},fx_ougi:{l:66,t:50,w:'72%',r:[-30,10,-60][i%3]}}[n];
-  im.style.left=cfg.l+'%';im.style.top=cfg.t+'%';if(cfg.w)im.style.width=cfg.w;else im.style.height=cfg.h;st.appendChild(im);
+  const cfg={fx_jump:{l:70,t:50,h:.78,r:k==='jump'?0:-28},fx_thrust:{l:62,t:58,w:'50%',r:-4},fx_spin:{l:64,t:70,w:'56%',r:0},fx_crit:{l:72,t:52,w:'44%',r:0},fx_ougi:{l:66,t:48,w:'58%',r:[-30,10,-60][i%3]}}[n];
+  im.style.left=cfg.l+'%';im.style.top=`calc(var(--ft,0px) + var(--fh,100%) * ${cfg.t/100})`;if(cfg.w)im.style.width=cfg.w;else im.style.height=`calc(var(--fh,100%) * ${cfg.h})`;st.appendChild(im);
   const r=cfg.r,s0=n==='fx_crit'?.3:.7;
   im.animate([{transform:`translate(-50%,-50%) rotate(${r}deg) scale(${s0})`,opacity:0},{transform:`translate(-50%,-50%) rotate(${r}deg) scale(1)`,opacity:1,offset:.25},{transform:`translate(-50%,-50%) rotate(${r+(n==='fx_spin'?0:6)}deg) scale(${n==='fx_crit'?1.25:1.08})`,opacity:0}],{duration:n==='fx_crit'?700:420,easing:'ease-out'}).onfinish=()=>im.remove()}
 function onHit(k){
