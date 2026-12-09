@@ -553,6 +553,10 @@ for(const k in WIMG){const c=WIMG[k],dx=(c.tp[0]-c.g[0])*c.W,dy=(c.tp[1]-c.g[1])
 const CAPE_IMG={c1:{w:250,y:118,W:514,H:483},c2:{w:300,y:116,W:512,H:345},c3:{w:400,y:62,W:519,H:334},c4:{w:300,y:108,W:482,H:342},c5:{w:300,y:112,W:520,H:346},c6:{w:400,y:72,W:520,H:315},gc7:{w:430,y:50,W:510,H:336},gc8:{w:310,y:100,W:520,H:346}};
 const AURA_IMG={e1:[266,640],e3:[304,640],e4:[305,635],e5:[301,640],e6:[301,633],ge7:[320,640],ge8:[282,633]};
 const HIT_IMG={slash:'fx_jump',jump:'fx_jump',thrust:'fx_thrust',spin:'fx_spin',kick:'fx_crit',ougi:'fx_ougi'};
+const SPR={"swing":{"W":280,"H":542,"n":24,"hit":0.69,"top":45,"bot":537,"cx":107},"kick":{"W":280,"H":531,"n":25,"hit":0.697,"top":26,"bot":518,"cx":131}};
+const SPR_MOVE={slash:'swing',kick:'kick'},SPR_OK={};
+for(const k in SPR){const im=new Image();im.onload=()=>{SPR_OK[k]=1};im.src='img/spr_'+k+'.webp'}
+function sprBox(k){const c=SPR[k],sc=373/(c.bot-c.top);return {x:140-c.cx*sc,y:66-c.top*sc,w:c.W*sc,h:c.H*sc}}
 const HERO_IMG={src:'img/hero.webp',x:42,y:62,w:206,h:380,hand:[166,214]};
 const RANKS=[[1,'見習いハンター'],[4,'下位ハンター'],[8,'上位ハンター'],[12,'G級ハンター'],[17,'歴戦の狩人'],[23,'英雄'],[30,'伝説の狩人']];
 const FRESH=()=>({gold:0,owned:['b0'],eq:{bg:'b0'},run:null,runPaid:0,ses:[],goal:120,longH:3,t:0,lv:null,boss:{i:0,dmg:0,cyc:0},kills:{},mis:null,dmgLog:{},snd:true,sndSw:true,pity:0,pulls:0,dv:2});
@@ -1022,7 +1026,8 @@ function renderHero(force){
   const ci=CAPE_IMG[S.eq.cape],capeImg=ci?`<g class="capeI">${RM?'':'<animateTransform attributeName="transform" type="rotate" values="0 145 140;1.2 145 140;0 145 140;-1.2 145 140;0 145 140" dur="4s" repeatCount="indefinite"/>'}<image href="${byId[S.eq.cape].img}" x="${145-ci.w/2}" y="${ci.y}" width="${ci.w}" height="${ci.w*ci.H/ci.W}"/></g>`:'';
   const auH=430,auraImg=auI?`<g opacity=".95">${RM?'':'<animate attributeName="opacity" values=".75;1;.75" dur="1.8s" repeatCount="indefinite"/>'}<image href="${byId[S.eq.aura].img}" x="${145-auH*auI[0]/auI[1]/2}" y="${450-auH}" width="${auH*auI[0]/auI[1]}" height="${auH}"/></g>`:'';
   const auraFront=auI?`<image href="${byId[S.eq.aura].img}" x="${145-auH*auI[0]/auI[1]/2}" y="${450-auH}" width="${auH*auI[0]/auI[1]}" height="${auH}" opacity=".35" style="mix-blend-mode:screen" pointer-events="none"/>`:'';
-  const heroPhoto=`<g>${bob}${auraImg}${capeImg}<image href="${HI.src}" x="${HI.x}" y="${HI.y}" width="${HI.w}" height="${HI.h}"/>${wpn}${auraFront}</g>`;
+  const sprs=Object.keys(SPR).map(k=>{const b=sprBox(k),c=SPR[k];return `<svg id="spr_${k}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" viewBox="0 0 ${c.W} ${c.H}" style="display:none" overflow="hidden"><image href="img/spr_${k}.webp" width="${c.W*c.n}" height="${c.H}"/></svg>`}).join('');
+  const heroPhoto=`<g>${bob}${auraImg}${capeImg}<g id="heroStatic"><image href="${HI.src}" x="${HI.x}" y="${HI.y}" width="${HI.w}" height="${HI.h}"/>${wpn}</g>${sprs}${auraFront}</g>`;
   const mw=M.big?500:455,mh=mw*M.ih/M.iw,mx=M.big?150:162,my=448-mh;
   const breathe=RM?'':'<animateTransform attributeName="transform" type="translate" values="0 0;0 2.5;0 0" dur="2.6s" repeatCount="indefinite"/>';
   const monPhoto=`<g id="monMove"><ellipse cx="${mx+mw*.52}" cy="441" rx="${mw*.46}" ry="10" fill="#000" opacity=".55"/><g>${breathe}<image href="${M.img}" x="${mx}" y="${my}" width="${mw}" height="${mh}"/><image id="monFlash" href="${M.img}" x="${mx}" y="${my}" width="${mw}" height="${mh}" filter="url(#flashF)" opacity="0"/></g></g>`;
@@ -1364,7 +1369,7 @@ const MOVES={
 const atk={cur:null,t0:0,fired:[],els:null,raf:0,saveT:0};
 function moveWeights(){const o=id=>S.owned.includes(id),w={};if(o('k1'))w.thrust=15;if(o('k2'))w.jump=12;if(o('k3'))w.spin=10;if(o('gk2'))w.ougi=8;w.kick=o('gk1')?10:5;w.slash=100-Object.values(w).reduce((a,b)=>a+b,0);return w}
 function pickMove(){const w=moveWeights();let r=Math.random()*100;for(const k in w){r-=w[k];if(r<0)return k}return 'slash'}
-function atkEls(){if(atk.els)return atk.els;const q=id=>document.getElementById(id);atk.els={hero:q('heroMove'),arm:q('armA'),wpn:q('wpnA'),mon:q('monMove'),flash:q('monFlash'),slash:q('slashFx'),thrust:q('thrustFx'),spin:q('spinFx'),spark:q('sparkFx'),crit:q('critFx'),dust:q('dustFx'),kick:q('kickLeg')};return atk.els}
+function atkEls(){if(atk.els)return atk.els;const q=id=>document.getElementById(id);atk.els={hero:q('heroMove'),arm:q('armA'),wpn:q('wpnA'),mon:q('monMove'),flash:q('monFlash'),slash:q('slashFx'),thrust:q('thrustFx'),spin:q('spinFx'),spark:q('sparkFx'),crit:q('critFx'),dust:q('dustFx'),kick:q('kickLeg'),stat:q('heroStatic'),spr:{swing:q('spr_swing'),kick:q('spr_kick')}};return atk.els}
 function stagePop(txt,cls,x,y){const st=$('stage1'),d=document.createElement('div');d.className='apop '+(cls||'');d.textContent=txt;d.style.left=x+'%';d.style.top=`calc(var(--ft,0px) + var(--fh,100%) * ${y/100})`;st.appendChild(d);
   d.animate([{transform:'translate(-50%,-50%) scale(2.2) rotate(-8deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.18},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.7},{transform:'translate(-50%,-90%) scale(.9) rotate(-4deg)',opacity:0}],{duration:cls==='crit'?1500:1100,easing:'ease-out'}).onfinish=()=>d.remove()}
 function shake(n){$('stage1').animate([{transform:'translate(0,0)'},{transform:`translate(${-n}px,${n/2}px)`},{transform:`translate(${n}px,${-n/2}px)`},{transform:`translate(${-n/2}px,0)`},{transform:'translate(0,0)'}],{duration:320})}
@@ -1397,7 +1402,11 @@ function atkFrame(now){
     if(atk.cur==='miss'){setTimeout(()=>{stagePop('ミス…','miss',66,40);if(S.sndSw){tone(900,0,.5,'sine',.06,180);tone(330,.55,.08,'square',.05);tone(262,.65,.12,'square',.05)}setTimeout(()=>stagePop('ドテッ','miss',40,72),350)},700)}}
   const M=MOVES[atk.cur],p=(now-atk.t0)/M.dur,s=M.f(p);
   M.hits.forEach((h,i)=>{if(p>=h&&!atk.fired.includes(i)){onHit(atk.cur);atk.fired.push(i)}});
-  const rc=s.rc||[150,440];
+  const rc=s.rc||[150,440],sk=SPR_MOVE[atk.cur],useSpr=!!(sk&&SPR_OK[sk]&&E.spr&&E.spr[sk]);
+  if(E.spr)for(const k in E.spr){const el=E.spr[k];if(!el)continue;const on=useSpr&&k===sk;el.style.display=on?'':'none';
+    if(on){const c=SPR[k],h=M.hits[0],fr=p<h?p/h*c.hit:c.hit+(p-h)/(1-h)*(1-c.hit),i=Math.min(c.n-1,Math.max(0,Math.floor(fr*c.n)));el.setAttribute('viewBox',`${i*c.W} 0 ${c.W} ${c.H}`)}}
+  if(E.stat)E.stat.style.display=useSpr?'none':'';
+  if(useSpr){s.rot=0;s.arm=0;s.bx=(s.bx||0)*.4;s.kick=0}
   E.hero.setAttribute('transform',`translate(${-40+(s.bx||0)},${s.by||0}) rotate(${(s.rot||0)+(E.arm?0:(s.arm||0)*.05)} ${rc[0]} ${rc[1]})`);
   if(E.arm)E.arm.setAttribute('transform',`rotate(${s.arm||0} 100 130)`);
   if(E.wpn)E.wpn.setAttribute('transform',`rotate(${(s.arm||0)*.42} ${HERO_IMG.hand[0]} ${HERO_IMG.hand[1]})`);
